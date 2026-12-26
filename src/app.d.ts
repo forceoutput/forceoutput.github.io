@@ -1,4 +1,4 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, ExecutionContext, RateLimit } from '@cloudflare/workers-types';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
@@ -12,8 +12,10 @@ declare global {
 		// interface PageData {}
 		// interface PageState {}
 		interface Platform {
+			ctx: ExecutionContext;
 			env: {
 				DB: D1Database;
+				COUNTER_LIMIT?: RateLimit;
 				/** `<team>.cloudflareaccess.com` */
 				ACCESS_TEAM_DOMAIN?: string;
 				/** AUD tag of the Access application for /apply and /my */

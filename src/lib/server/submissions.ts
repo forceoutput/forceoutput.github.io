@@ -60,7 +60,7 @@ const VARIATION_SELECTOR = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu;
 /** Control, zero-width, bidirectional and other characters that cannot be seen */
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
 
-function textError(value: string, max: number) {
+export function textError(value: string, max: number) {
 	const visible = value.replace(EMOJI_JOINER, '').replace(VARIATION_SELECTOR, '').trim();
 	if (!visible) return '入力してください。';
 	if ([...value].length > max) return `${max}文字以内で入力してください。`;
@@ -203,10 +203,11 @@ export async function findPossibleDuplicates(db: D1Database, ids: number[]) {
 export async function listApproved(db: D1Database) {
 	const { results } = await db
 		.prepare(
-			`SELECT name, profile_url AS profileUrl, blog_title AS blogTitle, blog_url AS blogUrl
+			`SELECT name, profile_url AS profileUrl, blog_title AS blogTitle, blog_url AS blogUrl,
+				reviewed_at AS listedAt
 			FROM submissions WHERE status = 'approved' ORDER BY reviewed_at, id`
 		)
-		.all<SubmissionInput>();
+		.all<SubmissionInput & { listedAt: string }>();
 	return results;
 }
 

@@ -58,6 +58,7 @@
 			>
 		</font>
 	{/each}
+	<font color="blue"><a class="underline" href="/admin/webhooks">webhook</a></font>
 </nav>
 
 <h2>{STATUS_LABELS[data.status]}（全{data.counts[data.status]}件）</h2>

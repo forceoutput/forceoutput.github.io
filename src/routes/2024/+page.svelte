@@ -51,6 +51,7 @@
 	{#await counts then count}
 		{#if count.blogCount + count.releaseCount >= 108}
 			<!-- 久しぶりだね. font タグだよ. 後方互換性に感謝 -->
+			<!-- svelte-ignore a11y_distracting_elements -->
 			<marquee
 				><font size="7"
 					><font color="#ff0000">煩</font><font color="#ff1900">悩</font><font color="#ff3200"

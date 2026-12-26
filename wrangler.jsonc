@@ -21,6 +21,18 @@
 			"binding": "DB",
 			"database_name": "forceoutput"
 		}
+	],
+	// Per visitor and Cloudflare location. Above it, the access counter shows its number but
+	// does not count.
+	"ratelimits": [
+		{
+			"name": "COUNTER_LIMIT",
+			"namespace_id": "108",
+			"simple": {
+				"limit": 10,
+				"period": 60
+			}
+		}
 	]
 	// ACCESS_TEAM_DOMAIN, ACCESS_AUD, ACCESS_ADMIN_AUD and ADMIN_EMAILS are Worker secrets.
 	// Do not add them here: this repository is public, and a deploy removes plain-text

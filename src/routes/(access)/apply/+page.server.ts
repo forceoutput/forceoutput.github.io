@@ -4,6 +4,7 @@ import {
 	type SubmissionErrors,
 	validateSubmission
 } from '$lib/server/submissions';
+import { notifyWebhooks } from '$lib/server/webhooks';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
 
@@ -11,7 +12,7 @@ import type { Actions } from './$types';
 export const csr = true;
 
 export const actions: Actions = {
-	default: async ({ request, locals, platform }) => {
+	default: async ({ request, locals, platform, url }) => {
 		const form = await request.formData();
 		const values = {
 			name: readText(form, 'name'),
@@ -43,6 +44,16 @@ export const actions: Actions = {
 			});
 		}
 
+		// After the response, so that a slow or broken webhook does not hold up the applicant
+		platform!.ctx.waitUntil(
+			notifyWebhooks(platform!.env.DB, {
+				event: 'submission.created',
+				blogTitle: values.blogTitle,
+				blogUrl: values.blogUrl,
+				submittedAt: new Date().toISOString(),
+				adminUrl: `${url.origin}/admin`
+			})
+		);
 		redirect(303, '/my?submitted');
 	}
 };

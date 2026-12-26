@@ -51,3 +51,42 @@ pnpm dev:worker # or a development build in wrangler dev
 ```
 
 `pnpm dev:worker` leaves a development build in `.svelte-kit`. Run `pnpm build` before you deploy by hand.
+
+### Webhooks
+
+Admins register webhooks at `/admin/webhooks`, and every new submission is sent to all of them. Slack and Discord get a message, and any other `https` URL gets this JSON:
+
+```json
+{
+	"event": "submission.created",
+	"blogTitle": "Title of the post",
+	"blogUrl": "https://blog.example.com/post",
+	"submittedAt": "2026-12-26T12:34:56.789Z",
+	"adminUrl": "https://108.forceoutput.workers.dev/admin"
+}
+```
+
+`event` is `webhook.test` for a test notification. The applicant's email address is never sent. `blogTitle` and `blogUrl` come from the applicant, so escape them before you show them. A webhook is tried once, and the page shows the last result and the last failure.
+
+## Pages by year
+
+| Path    | Outputs                                                     |
+| ------- | ----------------------------------------------------------- |
+| `/`     | 2026: approved submissions in D1, the form opened that year |
+| `/2025` | The 2025 spreadsheet, through Apps Script                   |
+| `/2024` | The 2024 spreadsheet, through Apps Script                   |
+
+## The 2026 page
+
+It is written the way pages were around 2000: HTML 4.01 Transitional, CSS 2 and no JavaScript. `src/routes/+server.ts` returns it as is, because SvelteKit wraps its own pages in HTML5. There is no viewport meta tag, on purpose.
+
+`pnpm lint:2026` checks this, and both `pnpm lint` and `pnpm build` run it first:
+
+- The oxlint plugin in `tools/lint-2026` compares every `css` template with a list of what CSS 2.1 has. `text-shadow` is the one addition, from CSS 2 (1998). CSS anywhere else is an error.
+- The tests in the same folder render the page with sample posts and validate it against the HTML 4.01 Transitional DTD.
+
+The access counter is an image, `/cgi-bin/counter.cgi`, that is never cached. It needs migration `0002`; without it, the counter shows dashes.
+
+`tools/art-2026/draw.py` draws all images in `static/2026`, including the letters in them. No outside pictures or fonts are used.
+
+`tools/lint-2026/dtd` holds unchanged copies of the DTD, entity sets and SGML declaration from <https://www.w3.org/TR/html401/> (Copyright © W3C, under its [software licensing rules](https://www.w3.org/Consortium/Legal/copyright-software-19980720); the entity sets are also © ISO 1986, see the notice in each file).
