@@ -1,0 +1,17 @@
+{
+	// Must match the Worker name in the dashboard: https://108.forceoutput.workers.dev
+	"name": "108",
+	"workers_dev": true,
+	// Version URLs are public by default, skip Cloudflare Access and use production resources
+	"preview_urls": false,
+	"compatibility_date": "2026-12-01",
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	// Serves pages from cache according to their Cache-Control header, also on *.workers.dev
+	"cache": {
+		"enabled": true
+	}
+}

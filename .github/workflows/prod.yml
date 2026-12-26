@@ -1,5 +1,7 @@
 name: deploy-to-github-pages
 
+# The site itself is deployed by Cloudflare Workers Builds (see wrangler.jsonc).
+# This workflow publishes only the "we have moved" link page to GitHub Pages.
 on:
   push:
     branches: [ "main" ]
@@ -7,34 +9,29 @@ on:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
-      - name: setup node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'pnpm'
+      - name: refuse to publish the placeholder URL
+        run: |
+          if grep -q 'REPLACE-ME' redirect/index.html; then
+            echo '::error::redirect/index.html still has the placeholder URL. Replace it with the real *.workers.dev URL.'
+            exit 1
+          fi
 
-      # package.jsonの内容でパッケージインストール
-      - name: setup app env
-        run: pnpm install
-      
-      # ビルド実行、静的リソースを作る
-      - name: build static resources
-        run: npm run build
-          
+      # 未知のパスでも同じページを表示する
+      - name: prepare the link page
+        run: |
+          mkdir publish
+          cp redirect/index.html publish/index.html
+          cp redirect/index.html publish/404.html
+
       # GitHub Pagesにデプロイする
       - name: deploy to github pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GH_API_TOKEN }}
-          # アプリ直下のbuildディレクトリに生成されるため、指定
-          publish_dir: build
+          publish_dir: publish
