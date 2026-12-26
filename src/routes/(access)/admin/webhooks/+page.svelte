@@ -17,6 +17,32 @@
 	<title>webhook の管理</title>
 </svelte:head>
 
+{#snippet headerInputs(names: string[])}
+	{#each Array.from({ length: data.maxHeaders }, (_, i) => i) as index (index)}
+		<div class="flex flex-wrap gap-1">
+			<input
+				class="border border-black px-2 py-1"
+				name="headerName"
+				value={names[index] ?? ''}
+				placeholder={index === 0 ? 'Authorization' : undefined}
+				aria-label="ヘッダー {index + 1} の名前"
+				autocomplete="off"
+			/>
+			<input
+				class="grow border border-black px-2 py-1"
+				name="headerValue"
+				placeholder={names[index]
+					? '••• 変えないときは空欄'
+					: index === 0
+						? 'Bearer ...'
+						: undefined}
+				aria-label="ヘッダー {index + 1} の値"
+				autocomplete="off"
+			/>
+		</div>
+	{/each}
+{/snippet}
+
 <h2>webhook</h2>
 <p>申請があると、登録した URL に通知します。Slack と Discord 以外には JSON を送ります。</p>
 
@@ -30,6 +56,9 @@
 			<li class="flex flex-col gap-1 border border-black p-2">
 				<p class="break-words">{webhook.name}</p>
 				<p class="break-all">{webhook.maskedUrl}</p>
+				{#each webhook.headerNames as name (name)}
+					<p class="break-all">{name}: •••</p>
+				{/each}
 				<p class="break-all">{webhook.createdBy} / {formatDate(webhook.createdAt)} 登録</p>
 				<p>
 					最後の送信:
@@ -59,6 +88,15 @@
 						<button class="border border-black px-4 py-1">削除</button>
 					</form>
 				</div>
+				<details>
+					<summary>ヘッダーを変更</summary>
+					<form method="POST" action="?/headers" class="flex flex-col gap-1 py-1">
+						<input type="hidden" name="id" value={webhook.id} />
+						<p>名前と値を両方消すと、そのヘッダーを削除します。</p>
+						{@render headerInputs(webhook.headerNames)}
+						<button class="border border-black px-4 py-1">ヘッダーを保存</button>
+					</form>
+				</details>
 			</li>
 		{:else}
 			<li>ありません。</li>
@@ -91,6 +129,10 @@
 				required
 			/>
 		</div>
+		<fieldset class="flex flex-col gap-1">
+			<legend>ヘッダー（任意。名前と値。値は登録後は表示されません）</legend>
+			{@render headerInputs([])}
+		</fieldset>
 		<button class="border border-black px-4 py-2">追加</button>
 	</form>
 {:else}
