@@ -19,8 +19,8 @@ const HEADERS = {
 export const GET: RequestHandler = async ({ platform }) => {
 	try {
 		if (!platform) throw new Error('There is no D1 binding');
-		const posts = await listApproved(platform.env.DB);
-		return new Response(renderPage(posts), { headers: { ...HEADERS, ...CACHE_HEADERS } });
+		const approved = await listApproved(platform.env.DB);
+		return new Response(renderPage(approved), { headers: { ...HEADERS, ...CACHE_HEADERS } });
 	} catch (cause) {
 		console.error(cause);
 		// A 5xx makes Workers Cache fall back to the last good page, if it has one

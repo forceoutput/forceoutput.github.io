@@ -40,8 +40,9 @@ function createDb(migrations) {
 	return { sqlite: db, prepare: (/** @type {string} */ sql) => statement(sql, []) };
 }
 
-/** @param {ReturnType<typeof createDb>} db @param {number} count */
-function addPosts(db, count) {
+/** The first `byAi` posts are declared as mostly by AI, the others are not or were never asked
+ * @param {ReturnType<typeof createDb>} db @param {number} count @param {number} [byAi] */
+function addPosts(db, count, byAi = 0) {
 	const insert = db.sqlite.prepare(
 		`INSERT INTO submissions (email, name, profile_url, blog_title, blog_url, blog_url_key,
 			blog_url_hint, status, reviewed_at)
@@ -65,18 +66,22 @@ function addPosts(db, count) {
 			new Date(Date.UTC(2026, 11, 27, i)).toISOString()
 		);
 	}
+	if (byAi > 0) {
+		db.sqlite.exec(`UPDATE submissions SET mostly_ai = CASE WHEN id <= ${byAi} THEN 1
+			WHEN id % 2 THEN 0 END`);
+	}
 }
 
 /** @param {any} [platform] */
 async function render(platform) {
-	const error = console.error;
-	console.error = () => {};
+	const { error, warn } = console;
+	console.error = console.warn = () => {};
 	try {
 		/** @type {Response} */
 		const response = await page.GET({ platform });
 		return { response, text: await response.text() };
 	} finally {
-		console.error = error;
+		Object.assign(console, { error, warn });
 	}
 }
 
@@ -105,6 +110,50 @@ describe('the rendered page', () => {
 			assert.match(text, /href="\/apply"/);
 		});
 	}
+
+	for (const { count, byAi, power, left, beads } of [
+		{ count: 1, byAi: 1, power: '0.1', left: '107.9', beads: 0 },
+		{ count: 3, byAi: 3, power: '0.3', left: '107.7', beads: 0 },
+		{ count: 12, byAi: 10, power: '3', left: '105', beads: 3 },
+		{ count: 108, byAi: 1, power: '107.1', left: '0.9', beads: 107 },
+		{ count: 117, byAi: 10, power: '108', left: undefined, beads: 108 },
+		{ count: 120, byAi: 7, power: '113.7', left: undefined, beads: 108 }
+	]) {
+		it(`shows ${power} OP for ${count} posts, ${byAi} of them by AI`, async () => {
+			const db = createDb();
+			addPosts(db, count, byAi);
+			db.sqlite.exec(`INSERT INTO submissions (email, name, profile_url, blog_title, blog_url,
+				blog_url_key, blog_url_hint, mostly_ai)
+				VALUES ('me@example.com', '', '', '', '', 'waiting', '', 0)`);
+			const { response, text } = await render({ env: { DB: db } });
+			assert.equal(response.status, 200);
+			assertPeriodSyntax(text);
+			assert.ok(text.includes(`<b class="power">${power}</b> OP / 108 OP`));
+			assert.ok(text.includes('人間の力による真のアウトプットパワーが煩悩を吹き飛ばす'));
+			assert.ok(text.includes(`<b>${count}</b> 記事`));
+			assert.equal(text.match(/bead-on/g)?.length ?? 0, beads);
+			assert.equal(text.match(/煩悩は残り ([\d.]+) OP/)?.[1], left);
+			assert.equal(text.includes('id="victory"'), left === undefined);
+		});
+	}
+
+	it('does not tell which posts were declared as by AI', async () => {
+		const list = async (/** @type {string} */ ids) => {
+			const db = createDb();
+			addPosts(db, 6);
+			db.sqlite.exec(`UPDATE submissions SET mostly_ai = id IN (${ids})`);
+			return (await render({ env: { DB: db } })).text;
+		};
+		assert.equal(await list('1, 2'), await list('4, 6'));
+	});
+
+	it('counts 1 OP for every post while the column of the declaration is missing', async () => {
+		const db = createDb(3);
+		addPosts(db, 12);
+		const { response, text } = await render({ env: { DB: db } });
+		assert.equal(response.status, 200);
+		assert.ok(text.includes('<b class="power">12</b> OP / 108 OP'));
+	});
 
 	it('stays up, uncached, when the posts cannot be read', async () => {
 		for (const platform of [undefined, { env: { DB: createDb(0) } }]) {

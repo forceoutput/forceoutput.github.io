@@ -35,7 +35,14 @@
 	/>
 	<blockquote>
 		'さもなくばイメージ画像のように「あとはやるだけ」のものが複雑に絡み合って足枷になるぞ'
-		<cite>-- tomio2480</cite>
+		<cite
+			>-- <a
+				class="underline"
+				href="https://x.com/tomio2480"
+				target="_blank"
+				rel="noopener noreferrer">tomio2480</a
+			></cite
+		>
 	</blockquote>
 	<h1>力強くブログを108記事アウトプットする日</h1>
 	<h2>

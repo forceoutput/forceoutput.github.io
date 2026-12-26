@@ -209,16 +209,28 @@ export async function findPossibleDuplicates(db: D1Database, ids: number[]) {
 	return Map.groupBy(results, (duplicate) => duplicate.ownId);
 }
 
-/** For the public list: only the columns that anyone may see */
+/**
+ * For the public list: only the columns that anyone may see, and the output power (OP) of all posts
+ * together. A post declared as mostly by AI is worth 0.1 OP, any other 1 OP. The sum is in tenths
+ * of an OP, so that it stays an integer.
+ */
 export async function listApproved(db: D1Database) {
-	const { results } = await db
-		.prepare(
-			`SELECT name, profile_url AS profileUrl, blog_title AS blogTitle, blog_url AS blogUrl,
-				reviewed_at AS listedAt
-			FROM submissions WHERE status = 'approved' ORDER BY reviewed_at, id`
-		)
-		.all<SubmissionInput & { listedAt: string }>();
-	return results;
+	const { results } = await withNewColumns((migrated) =>
+		db
+			.prepare(
+				`SELECT name, profile_url AS profileUrl, blog_title AS blogTitle, blog_url AS blogUrl,
+					reviewed_at AS listedAt,
+					${migrated ? 'CASE WHEN mostly_ai = 1 THEN 1 ELSE 10 END' : '10'} AS powerTenths
+				FROM submissions WHERE status = 'approved' ORDER BY reviewed_at, id`
+			)
+			.all<SubmissionInput & { listedAt: string; powerTenths: number }>()
+	);
+	let powerTenths = 0;
+	const posts = results.map(({ powerTenths: tenths, ...post }) => {
+		powerTenths += tenths;
+		return post;
+	});
+	return { posts, powerTenths };
 }
 
 export async function reviewSubmission(
