@@ -8,6 +8,9 @@ import { notifyWebhooks } from '$lib/server/webhooks';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
 
+// The bell needs JavaScript. The other pages of this group stay without it, see the layout.
+export const csr = true;
+
 export const actions: Actions = {
 	default: async ({ request, locals, platform, url }) => {
 		const form = await request.formData();
@@ -15,13 +18,19 @@ export const actions: Actions = {
 			name: readText(form, 'name'),
 			profileUrl: readText(form, 'profileUrl'),
 			blogTitle: readText(form, 'blogTitle'),
-			blogUrl: readText(form, 'blogUrl')
+			blogUrl: readText(form, 'blogUrl'),
+			mostlyAi: form.has('mostlyAi')
 		};
 
 		const errors = validateSubmission(values);
 		if (errors) return fail(400, { values, errors });
 
-		const result = await createSubmission(platform!.env.DB, locals.user.email, values);
+		const result = await createSubmission(
+			platform!.env.DB,
+			locals.user.email,
+			values,
+			values.mostlyAi
+		);
 		if (result === 'duplicate') {
 			const errors: SubmissionErrors = {
 				blogUrl: 'この記事はすでに申請されているか、一覧に載っています。'

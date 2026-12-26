@@ -21,6 +21,34 @@ const COLUMNS = `id, email, name, profile_url AS profileUrl, blog_title AS blogT
 	blog_url AS blogUrl, status, created_at AS createdAt, reviewed_at AS reviewedAt,
 	reviewed_by AS reviewedBy, rejection_note AS rejectionNote`;
 
+/**
+ * Runs a query with the columns of migration 0004, or without them while the database is still
+ * waiting for it, so that a deploy ahead of the migration does not break the pages.
+ */
+async function withNewColumns<T>(query: (migrated: boolean) => Promise<T>) {
+	try {
+		return await query(true);
+	} catch (cause) {
+		const missing =
+			cause instanceof Error && /no (such )?column.*(mostly_ai|article_number)/.test(cause.message);
+		if (!missing) throw cause;
+		console.warn('Migration 0004 is not applied: mostly_ai and article_number are left out');
+		return query(false);
+	}
+}
+
+const newColumns = (migrated: boolean) =>
+	migrated
+		? 'mostly_ai AS mostlyAi, article_number AS articleNumber'
+		: 'NULL AS mostlyAi, NULL AS articleNumber';
+
+/**
+ * The number of a new submission: this year's submissions by everyone in Japan time, without the
+ * rejected ones, plus one. Part of the INSERT, so that two at once cannot get the same number.
+ */
+const NEXT_ARTICLE_NUMBER = `(SELECT COUNT(*) + 1 FROM submissions WHERE status != 'rejected'
+	AND strftime('%Y', created_at, '+9 hours') = strftime('%Y', 'now', '+9 hours'))`;
+
 export function readText(form: FormData, field: string) {
 	const value = form.get(field);
 	return typeof value === 'string' ? value.trim() : '';
@@ -62,7 +90,8 @@ function isDuplicateError(cause: unknown) {
 export async function createSubmission(
 	db: D1Database,
 	email: string,
-	input: SubmissionInput
+	input: SubmissionInput,
+	mostlyAi: boolean
 ): Promise<'created' | 'duplicate' | 'limited'> {
 	try {
 		const key = blogUrlKey(input.blogUrl);
@@ -73,27 +102,30 @@ export async function createSubmission(
 		if (approved) return 'duplicate';
 
 		// The limits are part of the INSERT so that parallel requests cannot pass them together
-		const { meta } = await db
-			.prepare(
-				`INSERT INTO submissions (email, name, profile_url, blog_title, blog_url,
-					blog_url_key, blog_url_hint)
-				SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
-				WHERE (SELECT COUNT(*) FROM submissions WHERE email = ?1
-						AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour')) < ?8
-					AND (SELECT COUNT(*) FROM submissions WHERE email = ?1 AND status = 'pending') < ?9`
-			)
-			.bind(
-				email,
-				input.name,
-				new URL(input.profileUrl).href,
-				input.blogTitle,
-				new URL(input.blogUrl).href,
-				key,
-				blogUrlHint(input.blogUrl),
-				MAX_PER_HOUR,
-				MAX_PENDING
-			)
-			.run();
+		const insert = (migrated: boolean) =>
+			db
+				.prepare(
+					`INSERT INTO submissions (email, name, profile_url, blog_title, blog_url,
+						blog_url_key, blog_url_hint${migrated ? ', mostly_ai, article_number' : ''})
+					SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7${migrated ? `, ?10, ${NEXT_ARTICLE_NUMBER}` : ''}
+					WHERE (SELECT COUNT(*) FROM submissions WHERE email = ?1
+							AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour')) < ?8
+						AND (SELECT COUNT(*) FROM submissions WHERE email = ?1 AND status = 'pending') < ?9`
+				)
+				.bind(
+					email,
+					input.name,
+					new URL(input.profileUrl).href,
+					input.blogTitle,
+					new URL(input.blogUrl).href,
+					key,
+					blogUrlHint(input.blogUrl),
+					MAX_PER_HOUR,
+					MAX_PENDING,
+					...(migrated ? [Number(mostlyAi)] : [])
+				)
+				.run();
+		const { meta } = await withNewColumns(insert);
 		return meta.changes > 0 ? 'created' : 'limited';
 	} catch (cause) {
 		if (isDuplicateError(cause)) return 'duplicate';
@@ -102,14 +134,17 @@ export async function createSubmission(
 }
 
 export async function listByApplicant(db: D1Database, email: string) {
-	const { results } = await db
-		.prepare(
-			`SELECT id, blog_title AS blogTitle, blog_url AS blogUrl, status,
-				created_at AS createdAt, rejection_note AS rejectionNote
-			FROM submissions WHERE email = ? ORDER BY id DESC`
-		)
-		.bind(email)
-		.all<OwnSubmission>();
+	const { results } = await withNewColumns((migrated) =>
+		db
+			.prepare(
+				`SELECT id, blog_title AS blogTitle, blog_url AS blogUrl, status,
+					created_at AS createdAt, rejection_note AS rejectionNote,
+					${newColumns(migrated)}
+				FROM submissions WHERE email = ? ORDER BY id DESC`
+			)
+			.bind(email)
+			.all<OwnSubmission>()
+	);
 	return results;
 }
 
@@ -133,14 +168,17 @@ export async function listByStatus(
 	const current = Math.min(Math.max(1, page), pages);
 	// Oldest first while waiting, latest decision first afterwards
 	const order = status === 'pending' ? 'id' : 'reviewed_at DESC, id DESC';
-	const { results } = await db
-		.prepare(
-			`SELECT ${COLUMNS}, (SELECT COUNT(*) FROM submissions AS other
-				WHERE other.email = submissions.email AND other.status = 'pending') AS pendingCount
-			FROM submissions WHERE status = ? ORDER BY ${order} LIMIT ? OFFSET ?`
-		)
-		.bind(status, PAGE_SIZE, (current - 1) * PAGE_SIZE)
-		.all<Submission & { pendingCount: number }>();
+	const { results } = await withNewColumns((migrated) =>
+		db
+			.prepare(
+				`SELECT ${COLUMNS}, ${newColumns(migrated)},
+					(SELECT COUNT(*) FROM submissions AS other
+					WHERE other.email = submissions.email AND other.status = 'pending') AS pendingCount
+				FROM submissions WHERE status = ? ORDER BY ${order} LIMIT ? OFFSET ?`
+			)
+			.bind(status, PAGE_SIZE, (current - 1) * PAGE_SIZE)
+			.all<Submission & { pendingCount: number }>()
+	);
 	return { submissions: results, page: current, pages };
 }
 
