@@ -145,16 +145,15 @@ export const STYLE = css`
 	#beads td {
 		text-align: center;
 	}
-	#beads .power b {
+	#beads td b {
 		font-size: 28px;
 		line-height: 1.2;
+	}
+	#beads .power {
 		color: #b54400;
 	}
 	#beads .count {
 		border-left: 1px solid #a5b3be;
-	}
-	#beads .count b {
-		font-size: 18px;
 	}
 	#beads img {
 		vertical-align: top;

@@ -82,8 +82,8 @@ function meter({ posts, powerTenths }: Approved) {
 <h2>煩悩メーター</h2>
 <div class="box" id="beads">
 <table width="100%" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
-<td class="power">アウトプットパワー<br><b>${formatPower(powerTenths)}</b> OP / ${GOAL} OP</td>
-<td class="count" width="120">記事数<br><b>${posts.length}</b> 記事</td>
+<td>アウトプットパワー<br><b class="power">${formatPower(powerTenths)}</b> OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす</td>
+<td class="count" width="170" valign="top">記事数<br><b>${posts.length}</b> 記事</td>
 </tr></table>
 <p>${beads(powerTenths)}</p>
 ${
@@ -235,7 +235,7 @@ ${menuItem('2024年', '/2024')}
 </td></tr>
 <tr><td colspan="2" id="foot">
 ${latest ? html`最終更新 ${timeFormat.format(new Date(latest))}<br>` : undefined}
-Since 2024.12.29 / 力強くアウトプットする日 / <a href="${TAG_URL}" target="_blank">#力強くアウトプットする日</a>
+Since 2023.08.11 / 力強くアウトプットする日 / <a href="${TAG_URL}" target="_blank">#力強くアウトプットする日</a>
 </td></tr>
 </table>
 </body>

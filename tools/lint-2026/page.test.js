@@ -128,7 +128,8 @@ describe('the rendered page', () => {
 			const { response, text } = await render({ env: { DB: db } });
 			assert.equal(response.status, 200);
 			assertPeriodSyntax(text);
-			assert.ok(text.includes(`<b>${power}</b> OP / 108 OP`));
+			assert.ok(text.includes(`<b class="power">${power}</b> OP / 108 OP`));
+			assert.ok(text.includes('人間の力による真のアウトプットパワーが煩悩を吹き飛ばす'));
 			assert.ok(text.includes(`<b>${count}</b> 記事`));
 			assert.equal(text.match(/bead-on/g)?.length ?? 0, beads);
 			assert.equal(text.match(/煩悩は残り ([\d.]+) OP/)?.[1], left);
@@ -151,7 +152,7 @@ describe('the rendered page', () => {
 		addPosts(db, 12);
 		const { response, text } = await render({ env: { DB: db } });
 		assert.equal(response.status, 200);
-		assert.ok(text.includes('<b>12</b> OP / 108 OP'));
+		assert.ok(text.includes('<b class="power">12</b> OP / 108 OP'));
 	});
 
 	it('stays up, uncached, when the posts cannot be read', async () => {
