@@ -133,9 +133,6 @@
 			申請しました。<a class="text-[blue] underline" href={confirmation}>完了ページへ</a>
 		{/if}
 	</p>
-	<canvas
-		bind:this={canvas}
-		class="h-72 w-full {bell ? 'block' : 'hidden'}"
-		aria-hidden="true"
+	<canvas bind:this={canvas} class="h-72 w-full {bell ? 'block' : 'hidden'}" aria-hidden="true"
 	></canvas>
 </div>
