@@ -1,4 +1,4 @@
-"""Draws every image of the 2026 page into static/2026.
+"""Draws every image of the 2026 page into static/2026, except the photo (chairs*.jpg).
 
 Nothing is traced, downloaded or set in a font file: the letters come from GLYPHS below, the
 rest is computed. Run it from the repository root:
@@ -268,8 +268,8 @@ def header():
     picture = image(base)
     draw = ImageDraw.Draw(picture)
     text(draw, (266, 110), "BONNO DESTRUCTION SYSTEM", ICE, 1)
-    text(draw, (266, 122), "SAPPORO / IKEBUKURO / ASAHIKAWA / ONLINE", (143, 168, 186), 1)
-    text(draw, (266, 137), "2026.12.27 - 28", WHITE, 1)
+    text(draw, (266, 122), "SAPPORO / IKEBUKURO / ASAHIKAWA / WORLD", (143, 168, 186), 1)
+    text(draw, (266, 137), "2026.12.27 - 31", WHITE, 1)
     text(draw, (14, 9), "FO-108 / UNIT 2026", (143, 168, 186), 1)
     text(draw, (446, 9), "THIRD EDITION", (143, 168, 186), 1)
     draw.rectangle((262, 79, 262 + text_width("WRITE 108 POSTS OR YOU CANNOT GO HOME") + 5, 90), fill=NIGHT)

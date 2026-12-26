@@ -57,6 +57,19 @@ export const STYLE = css`
 	#title p {
 		color: #b4c8d6;
 	}
+	#title .photo {
+		display: block;
+		border: 3px outset #c4ced6;
+	}
+	#title a:hover .photo {
+		border-color: #ff6600;
+	}
+	#title .credit {
+		padding-top: 10px;
+	}
+	#title .credit a {
+		color: #7fd8ff;
+	}
 	#menu {
 		padding: 9px 9px 5px;
 		border-bottom: 1px solid #8fa0ad;

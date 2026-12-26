@@ -89,6 +89,6 @@ The page counts output power (OP) towards 108, apart from the number of posts. A
 
 The access counter is an image, `/cgi-bin/counter.cgi`, that is never cached. It needs migration `0002`; without it, the counter shows dashes.
 
-`tools/art-2026/draw.py` draws all images in `static/2026`, including the letters in them. No outside pictures or fonts are used.
+`tools/art-2026/draw.py` draws all images in `static/2026`, including the letters in them, and uses no outside fonts. The only outside picture is the photo from the [2024 event page](https://forceoutput.connpass.com/event/339151/): `chairs.jpg`, and `chairs-small.jpg` cropped to the chairs.
 
 `tools/lint-2026/dtd` holds unchanged copies of the DTD, entity sets and SGML declaration from <https://www.w3.org/TR/html401/> (Copyright © W3C, under its [software licensing rules](https://www.w3.org/Consortium/Legal/copyright-software-19980720); the entity sets are also © ISO 1986, see the notice in each file).
