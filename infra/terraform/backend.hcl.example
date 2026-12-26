@@ -1,0 +1,10 @@
+# Copy to backend.hcl (ignored by Git) and use it with: terraform init -backend-config=backend.hcl
+# Do not put the R2 keys here. Terraform would copy them into .terraform/ and plan files.
+
+# The R2 bucket for the state, in the Cloudflare account named forceoutput
+bucket = "REPLACE-ME"
+
+# If the bucket has a jurisdiction, use for example <account id>.eu.r2.cloudflarestorage.com
+endpoints = {
+  s3 = "https://REPLACE-ME.r2.cloudflarestorage.com"
+}

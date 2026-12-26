@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars (ignored by Git).
+# Set the OAuth client secret in the environment instead: TF_VAR_google_client_secret
+
+# ID of the Cloudflare account named forceoutput
+account_id = "REPLACE-ME"
+
+# <workers_subdomain>.workers.dev, in the same account
+workers_subdomain = "REPLACE-ME"
+
+google_client_id = "REPLACE-ME.apps.googleusercontent.com"
+
+# Keep this the same as the Worker secret ADMIN_EMAILS
+admin_emails = ["admin@example.com"]
+
+# Optional. How long a login lasts before Access asks again.
+# member_session_duration = "24h"
+# admin_session_duration  = "6h"

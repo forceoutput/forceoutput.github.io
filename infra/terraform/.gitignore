@@ -1,0 +1,11 @@
+.terraform/
+
+# State, plans and variable values contain secrets, email addresses and the account ID
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+backend.hcl
+crash.log
+crash.*.log

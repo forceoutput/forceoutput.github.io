@@ -1,0 +1,57 @@
+variable "account_id" {
+  description = "ID of the Cloudflare account named forceoutput."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-f]{32}$", var.account_id))
+    error_message = "account_id must be 32 lowercase hexadecimal characters."
+  }
+}
+
+variable "workers_subdomain" {
+  description = "The account's workers.dev subdomain, without \".workers.dev\"."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+$", var.workers_subdomain))
+    error_message = "Write only the subdomain: \"example\", not \"example.workers.dev\"."
+  }
+}
+
+variable "google_client_id" {
+  description = "Client ID of the Google OAuth client."
+  type        = string
+}
+
+variable "google_client_secret" {
+  description = "Client secret of the Google OAuth client. Set it with TF_VAR_google_client_secret. It is stored in the state."
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = length(var.google_client_secret) > 0
+    error_message = "google_client_secret is empty. Set TF_VAR_google_client_secret."
+  }
+}
+
+variable "admin_emails" {
+  description = "Google addresses that can open /admin. Keep it the same as the Worker secret ADMIN_EMAILS."
+  type        = set(string)
+
+  validation {
+    condition     = length(var.admin_emails) > 0 && alltrue([for email in var.admin_emails : can(regex("^[^@\\s,]+@[^@\\s,]+$", email))])
+    error_message = "admin_emails needs at least one address, and every item must be a single email address."
+  }
+}
+
+variable "member_session_duration" {
+  description = "How long a login to /apply and /my lasts."
+  type        = string
+  default     = "24h"
+}
+
+variable "admin_session_duration" {
+  description = "How long a login to /admin lasts."
+  type        = string
+  default     = "6h"
+}
