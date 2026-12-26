@@ -10,11 +10,18 @@ export type Post = {
 	listedAt: string;
 };
 
+export type Approved = {
+	posts: Post[];
+	/** The output power (OP) of all posts together, in tenths of an OP */
+	powerTenths: number;
+};
+
 const SITE_URL = 'https://108.forceoutput.workers.dev/';
 const EVENT_URL = 'https://forceoutput.connpass.com/event/411700/';
 const TAG_URL = `https://x.com/hashtag/${encodeURIComponent('力強くアウトプットする日')}`;
 const SHARE_URL = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`#力強くアウトプットする日\n${SITE_URL}`)}`;
 
+/** In OP. The number of posts has no goal. */
 const GOAL = 108;
 const BEADS_PER_ROW = 27;
 const NEW_POSTS = 5;
@@ -52,27 +59,38 @@ function menuItem(label: string, url: string, className?: string) {
 	return html`<td width="106"><a href="${url}" class="${className ?? 'item'}">${label}</a></td>`;
 }
 
-function beads(count: number) {
+/** 1234 -> "123.4", 1230 -> "123" */
+function formatPower(tenths: number) {
+	const rest = tenths % 10;
+	return `${(tenths - rest) / 10}${rest ? `.${rest}` : ''}`;
+}
+
+/** One bead for every whole OP */
+function beads(powerTenths: number) {
 	return Array.from({ length: GOAL }, (_, index) => {
-		const name = index < count ? 'on' : 'off';
+		const name = (index + 1) * 10 <= powerTenths ? 'on' : 'off';
 		const end = (index + 1) % BEADS_PER_ROW === 0 ? html`<br>` : undefined;
 		return html`<img src="/2026/bead-${name}.gif" width="18" height="18" alt="">${end}`;
 	});
 }
 
-function meter(count: number) {
-	const left = GOAL - count;
+function meter({ posts, powerTenths }: Approved) {
+	const left = GOAL * 10 - powerTenths;
 	return html`
 <h2>煩悩メーター</h2>
 <div class="box" id="beads">
-<p><b>${count}</b> 記事 / ${GOAL} 記事</p>
-<p>${beads(count)}</p>
+<table width="100%" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
+<td class="power">アウトプットパワー<br><b>${formatPower(powerTenths)}</b> OP / ${GOAL} OP</td>
+<td class="count" width="120">記事数<br><b>${posts.length}</b> 記事</td>
+</tr></table>
+<p>${beads(powerTenths)}</p>
 ${
 	left > 0
-		? html`<p>煩悩は残り ${left} 個です。</p>`
+		? html`<p>煩悩は残り ${formatPower(left)} OP です。</p>`
 		: html`<p id="victory">${VICTORY.map(([char, color]) => html`<font color="${color}">${char}</font>`)}</p>
-<p>${GOAL} 記事を達成しました。</p>`
+<p>${GOAL} OP を達成しました。</p>`
 }
+<p class="note">1 記事で 1 OP です。8 割以上が AI によるものと自己申告した記事は 0.1 OP です。</p>
 </div>`;
 }
 
@@ -126,7 +144,7 @@ function side(posts: Post[]) {
 <dl>
 <dt>日時</dt><dd>2026/12/27(日)〜28(月)</dd>
 <dt>会場</dt><dd>札幌、池袋、旭川、オンライン</dd>
-<dt>目標</dt><dd>ブログ ${GOAL} 記事</dd>
+<dt>目標</dt><dd>${GOAL} OP(アウトプットパワー)</dd>
 </dl>
 <p><img src="/2026/arrow.gif" width="9" height="9" alt=""> <a href="${EVENT_URL}" target="_blank">connpass で参加する</a></p>
 </div>
@@ -151,13 +169,14 @@ ${history(posts)}
 }
 
 /** Pass `undefined` when the posts could not be read */
-export function renderPage(posts: Post[] | undefined): string {
+export function renderPage(approved: Approved | undefined): string {
+	const posts = approved?.posts;
 	const latest = posts?.at(-1)?.listedAt;
-	const main: Markup = posts
-		? html`${meter(posts.length)}
+	const main: Markup = approved
+		? html`${meter(approved)}
 <a name="posts"></a>
 <h2>記事一覧</h2>
-${posts.length > 0 ? html`<div class="box">` : undefined}${postList(posts)}${posts.length > 0 ? html`</div>` : undefined}`
+${approved.posts.length > 0 ? html`<div class="box">` : undefined}${postList(approved.posts)}${approved.posts.length > 0 ? html`</div>` : undefined}`
 		: html`
 <a name="posts"></a>
 <h2>記事一覧</h2>
