@@ -2,3 +2,6 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# Copies of W3C files
+tools/lint-2026/dtd
