@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -111,6 +111,18 @@ function meterOf(text, unit) {
 	return { number, rainbow: Boolean(found[1]) };
 }
 
+/** One lit bead for every post, and a rainbow of them from 108 on @param {string} text @param {number} count */
+function assertBeads(text, count) {
+	const beads = [...text.matchAll(/\/2026\/bead-([a-z]+)(?:-\d)?\.gif/g)];
+	for (const [path] of beads) assert.ok(existsSync(new URL(`static${path}`, root)), path);
+	const lit = Array(Math.min(count, 108)).fill(count >= 108 ? 'rainbow' : 'on');
+	assert.deepEqual(
+		beads.map(([, name]) => name),
+		[...lit, ...Array(108 - lit.length).fill('off')]
+	);
+	assert.equal(new Set(beads.map(([path]) => path)).size, count >= 108 ? 7 : count ? 2 : 1);
+}
+
 describe('the rendered page', () => {
 	for (const count of [0, 1, 30, 108, 120]) {
 		it(`is HTML 4.01 and CSS 2 with ${count} posts`, async () => {
@@ -121,7 +133,7 @@ describe('the rendered page', () => {
 			assert.ok(response.headers.get('cloudflare-cdn-cache-control'));
 			assertPeriodSyntax(text);
 			assert.equal(text.match(/<td class="title">/g)?.length ?? 0, count);
-			assert.equal(text.match(/bead-on/g)?.length ?? 0, Math.min(count, 108));
+			assertBeads(text, count);
 			assert.equal(victoryOf(text), count >= 108 ? '真・煩悩撃滅' : undefined);
 			assert.match(text, /href="\/apply"/);
 		});
@@ -152,7 +164,7 @@ describe('the rendered page', () => {
 				/人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0\.1 で換算されます。</
 			);
 			assert.deepEqual(meterOf(text, '記事'), { number: String(count), rainbow: count >= 108 });
-			assert.equal(text.match(/bead-on/g)?.length ?? 0, Math.min(count, 108));
+			assertBeads(text, count);
 			assert.equal(text.includes(`煩悩は残り ${108 - count} 個です。`), count < 108);
 			assert.equal(text.includes('108 記事を達成しました。'), count >= 108);
 			const words = Number(power) >= 108 ? '真・煩悩撃滅' : '煩悩撃滅';

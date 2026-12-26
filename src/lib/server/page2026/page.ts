@@ -29,6 +29,7 @@ const BEADS_PER_ROW = 27;
 const NEW_POSTS = 5;
 const HISTORY_DAYS = 7;
 
+/** Keep in step with RAINBOW in tools/art-2026/draw.py, which draws a bead in each colour */
 const RAINBOW = ['#ff3200', '#ff9600', '#ffe100', '#6cd500', '#00c1ff', '#4d8dff', '#b478ff'];
 
 const dayFormat = new Intl.DateTimeFormat('ja-JP', {
@@ -57,9 +58,11 @@ function formatPower(tenths: number) {
 	return `${(tenths - rest) / 10}${rest ? `.${rest}` : ''}`;
 }
 
+/** One bead for every post. All of them turn into a rainbow at the goal. */
 function beads(count: number) {
 	return Array.from({ length: GOAL }, (_, index) => {
-		const name = index < count ? 'on' : 'off';
+		const lit = count >= GOAL ? `rainbow-${index % RAINBOW.length}` : 'on';
+		const name = index < count ? lit : 'off';
 		const end = (index + 1) % BEADS_PER_ROW === 0 ? html`<br>` : undefined;
 		return html`<img src="/2026/bead-${name}.gif" width="18" height="18" alt="">${end}`;
 	});
