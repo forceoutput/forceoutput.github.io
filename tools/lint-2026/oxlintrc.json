@@ -1,0 +1,9 @@
+{
+	"$schema": "../../node_modules/oxlint/configuration_schema.json",
+	"jsPlugins": ["./oxlint-plugin.js"],
+	"categories": { "correctness": "off" },
+	"rules": {
+		"y2k/css2": "error",
+		"y2k/only-in-css-tag": "error"
+	}
+}

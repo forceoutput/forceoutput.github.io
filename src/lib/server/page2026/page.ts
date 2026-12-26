@@ -1,0 +1,217 @@
+import { html, type Markup } from './markup';
+import { STYLE } from './style';
+
+export type Post = {
+	name: string;
+	profileUrl: string;
+	blogTitle: string;
+	blogUrl: string;
+	/** ISO 8601 */
+	listedAt: string;
+};
+
+const SITE_URL = 'https://108.forceoutput.workers.dev/';
+const EVENT_URL = 'https://forceoutput.connpass.com/event/411700/';
+const TAG_URL = `https://x.com/hashtag/${encodeURIComponent('力強くアウトプットする日')}`;
+const SHARE_URL = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`#力強くアウトプットする日\n${SITE_URL}`)}`;
+
+const GOAL = 108;
+const BEADS_PER_ROW = 27;
+const NEW_POSTS = 5;
+const HISTORY_DAYS = 7;
+
+const VICTORY = [
+	['煩', '#ff3200'],
+	['悩', '#ff9600'],
+	['撃', '#ffe100'],
+	['滅', '#6cd500'],
+	['†', '#00d0a2'],
+	['煩', '#00c1ff'],
+	['悩', '#4d8dff'],
+	['撃', '#b478ff'],
+	['滅', '#ff64c8']
+];
+
+const dayFormat = new Intl.DateTimeFormat('ja-JP', {
+	month: '2-digit',
+	day: '2-digit',
+	timeZone: 'Asia/Tokyo'
+});
+const timeFormat = new Intl.DateTimeFormat('ja-JP', {
+	dateStyle: 'medium',
+	timeStyle: 'short',
+	timeZone: 'Asia/Tokyo'
+});
+
+/** Lets a long run of Latin letters, such as a URL, wrap at a zero-width space */
+function wrappable(text: string) {
+	return text.replace(/[!-~]{20}(?=[!-~])/g, '$&\u200b');
+}
+
+function menuItem(label: string, url: string, className?: string) {
+	return html`<td width="106"><a href="${url}" class="${className ?? 'item'}">${label}</a></td>`;
+}
+
+function beads(count: number) {
+	return Array.from({ length: GOAL }, (_, index) => {
+		const name = index < count ? 'on' : 'off';
+		const end = (index + 1) % BEADS_PER_ROW === 0 ? html`<br>` : undefined;
+		return html`<img src="/2026/bead-${name}.gif" width="18" height="18" alt="">${end}`;
+	});
+}
+
+function meter(count: number) {
+	const left = GOAL - count;
+	return html`
+<h2>煩悩メーター</h2>
+<div class="box" id="beads">
+<p><b>${count}</b> 記事 / ${GOAL} 記事</p>
+<p>${beads(count)}</p>
+${
+	left > 0
+		? html`<p>煩悩は残り ${left} 個です。</p>`
+		: html`<p id="victory">${VICTORY.map(([char, color]) => html`<font color="${color}">${char}</font>`)}</p>
+<p>${GOAL} 記事を達成しました。</p>`
+}
+</div>`;
+}
+
+function postRow(post: Post, index: number, posts: Post[]) {
+	const isNew = index >= posts.length - NEW_POSTS;
+	return html`
+<tr class="${index % 2 ? 'even' : 'odd'}">
+<td class="number">${index + 1}</td>
+<td class="title"><a href="${post.blogUrl}" target="_blank">${wrappable(post.blogTitle)}</a>${isNew ? html` <img src="/2026/new.gif" width="27" height="11" alt="NEW">` : undefined}</td>
+<td><a href="${post.profileUrl}" target="_blank">${wrappable(post.name)}</a></td>
+</tr>`;
+}
+
+function postList(posts: Post[]) {
+	if (posts.length === 0) {
+		return html`
+<div class="box center">
+<p><img src="/2026/empty.gif" width="240" height="44" alt="NO POSTS YET"></p>
+<p>まだ記事がありません。<a href="/apply">1 本目を申請する</a></p>
+</div>`;
+	}
+	return html`
+<table id="posts" width="100%" border="0" cellspacing="0" cellpadding="0" summary="申請された記事の一覧">
+<tr><th width="24">No.</th><th>記事</th><th width="120">書いた人</th></tr>
+${posts.map(postRow)}
+</table>
+<p align="right"><a href="#top">▲ページの先頭へ</a></p>`;
+}
+
+/** How many posts were added on each day, the latest day first */
+function history(posts: Post[]) {
+	const days = Map.groupBy(posts, (post) => dayFormat.format(new Date(post.listedAt)));
+	return [...days]
+		.reverse()
+		.slice(0, HISTORY_DAYS)
+		.map(([day, added]) => html`<dt>${day}</dt><dd>${added.length} 記事を追加</dd>`);
+}
+
+function side(posts: Post[]) {
+	return html`
+<h2>カウンタ</h2>
+<div class="box center">
+<p>あなたは</p>
+<p><img src="/cgi-bin/counter.cgi" width="116" height="26" alt="アクセスカウンタ" class="counter"></p>
+<p>人目の訪問者です。</p>
+<p class="note">キリ番(${GOAL} の倍数、ゾロ目、1000 ごと)を踏むと金色に光ります。踏んだ方は <a href="${TAG_URL}" target="_blank">X</a> で教えてください。</p>
+</div>
+
+<h2>開催のご案内</h2>
+<div class="box">
+<dl>
+<dt>日時</dt><dd>2026/12/27(日)〜28(月)</dd>
+<dt>会場</dt><dd>札幌、池袋、旭川、オンライン</dd>
+<dt>目標</dt><dd>ブログ ${GOAL} 記事</dd>
+</dl>
+<p><img src="/2026/arrow.gif" width="9" height="9" alt=""> <a href="${EVENT_URL}" target="_blank">connpass で参加する</a></p>
+</div>
+
+<a name="history"></a>
+<h2>更新履歴</h2>
+<div class="box">
+<dl>
+${history(posts)}
+<dt>2026/12</dt><dd>2026 年版を公開</dd>
+</dl>
+</div>
+
+<h2>リンク</h2>
+<div class="box center">
+<p><a href="/"><img src="/2026/banner.gif" width="88" height="31" alt="力強くブログを108記事アウトプットする日"></a></p>
+<p class="note">リンクはご自由にどうぞ。バナーは保存してお使いください。</p>
+<p><img src="/2026/banner-html.gif" width="88" height="31" alt="HTML 4.01 + CSS 2.1"></p>
+<p><img src="/2026/banner-800x600.gif" width="88" height="31" alt="800x600 BEST"></p>
+<p class="note">800×600 以上の画面でご覧ください。</p>
+</div>`;
+}
+
+/** Pass `undefined` when the posts could not be read */
+export function renderPage(posts: Post[] | undefined): string {
+	const latest = posts?.at(-1)?.listedAt;
+	const main: Markup = posts
+		? html`${meter(posts.length)}
+<a name="posts"></a>
+<h2>記事一覧</h2>
+${posts.length > 0 ? html`<div class="box">` : undefined}${postList(posts)}${posts.length > 0 ? html`</div>` : undefined}`
+		: html`
+<a name="posts"></a>
+<h2>記事一覧</h2>
+<div class="box"><p>ただいま一覧を表示できません。時間をおいてもう一度お試しください。</p></div>`;
+
+	return html`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<title>力強くブログを108記事アウトプットする日 in 2026</title>
+<meta name="description" content="108 本のブログが集まれば煩悩は消える。みんなでブログを 108 記事書く日の、2026 年の記事一覧です。">
+<meta name="og:title" content="力強くブログを108記事アウトプットする日 in 2026">
+<meta name="og:image" content="${SITE_URL}2026/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="力強くブログを108記事アウトプットする日 in 2026">
+<meta name="twitter:image" content="${SITE_URL}2026/card.png">
+<link rel="shortcut icon" href="/2026/favicon.ico" type="image/x-icon">
+<style type="text/css">${STYLE}</style>
+</head>
+<body>
+<a name="top"></a>
+<table id="frame" width="760" align="center" border="0" cellspacing="0" cellpadding="0" summary="">
+<tr id="head">
+<td width="560"><img src="/2026/header.gif" width="560" height="180" alt="108 FORCE OUTPUT"></td>
+<td width="200"><img src="/2026/bell.gif" width="200" height="180" alt=""></td>
+</tr>
+<tr><td colspan="2" id="title">
+<h1>力強くブログを108記事アウトプットする日 in 2026</h1>
+<p>「さもなくばイメージ画像のように「あとはやるだけ」のものが複雑に絡み合って足枷になるぞ」 -- tomio2480</p>
+</td></tr>
+<tr><td colspan="2" id="menu">
+<table border="0" cellspacing="0" cellpadding="0" summary=""><tr>
+${menuItem('申請する', '/apply', 'apply')}
+${menuItem('記事一覧', '#posts')}
+${menuItem('更新履歴', '#history')}
+${menuItem('connpass', EVENT_URL)}
+${menuItem('つぶやく', SHARE_URL)}
+${menuItem('2025年', '/2025')}
+${menuItem('2024年', '/2024')}
+</tr></table>
+</td></tr>
+<tr><td colspan="2">
+<table width="758" border="0" cellspacing="0" cellpadding="0" summary=""><tr valign="top">
+<td width="180" id="side">${side(posts ?? [])}</td>
+<td id="main">${main}</td>
+</tr></table>
+</td></tr>
+<tr><td colspan="2" id="foot">
+${latest ? html`最終更新 ${timeFormat.format(new Date(latest))}<br>` : undefined}
+Since 2024.12.29 / 力強くアウトプットする日 / <a href="${TAG_URL}" target="_blank">#力強くアウトプットする日</a>
+</td></tr>
+</table>
+</body>
+</html>
+`.text;
+}

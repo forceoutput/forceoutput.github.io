@@ -50,39 +50,40 @@
 	</h2>
 	{#await counts then count}
 		{#if count.blogCount + count.releaseCount >= 108 || new Date() >= new Date('2025-12-31T23:59:59+09:00')}
-			<!-- 久しぶりだね. font タグだよ. 後方互換性に感謝 -->	
+			<!-- 久しぶりだね. font タグだよ. 後方互換性に感謝 -->
+			<!-- svelte-ignore a11y_distracting_elements -->
 			<div style="width: 100%; opacity: ${(count.blogCount + count.releaseCount) / 108};">
 				<marquee
-				><font size="7"
-					><font color="#ff0000">煩</font><font color="#ff1900">悩</font><font color="#ff3200"
-						>撃</font
-					><font color="#ff4b00">滅</font><font color="#ff6400">†</font><font color="#ff7d00"
-						>煩</font
-					><font color="#ff9600">悩</font><font color="#ffaf00">撃</font><font color="#ffaa00"
-						>滅</font
-					><font color="#ffb800">†</font><font color="#ffc500">煩</font><font color="#ffd300"
-						>悩</font
-					><font color="#ffe100">撃</font><font color="#ffee00">滅</font><font color="#fffc00"
-						>†</font
-					><font color="#ffff00">煩</font><font color="#e0ef00">悩</font><font color="#b9dc00"
-						>撃</font
-					><font color="#92c900">滅</font><font color="#6cb500">†</font><font color="#45a200"
-						>煩</font
-					><font color="#1e8f00">悩</font><font color="#007c00">撃</font><font color="#008307"
-						>滅</font
-					><font color="#00972e">†</font><font color="#00aa55">煩</font><font color="#00bd7b"
-						>悩</font
-					><font color="#00d0a2">撃</font><font color="#00e4c8">滅</font><font color="#00f7ef"
-						>†</font
-					><font color="#00ffff">煩</font><font color="#00e7ff">悩</font><font color="#00c1ff"
-						>撃</font
-					><font color="#009aff">滅</font><font color="#0073ff">†</font><font color="#004dff"
-						>煩</font
-					><font color="#0026ff">悩</font><font color="#0000ff">撃</font><font color="#0000ff"
-						>滅</font
-					></font
-				></marquee
-			>
+					><font size="7"
+						><font color="#ff0000">煩</font><font color="#ff1900">悩</font><font color="#ff3200"
+							>撃</font
+						><font color="#ff4b00">滅</font><font color="#ff6400">†</font><font color="#ff7d00"
+							>煩</font
+						><font color="#ff9600">悩</font><font color="#ffaf00">撃</font><font color="#ffaa00"
+							>滅</font
+						><font color="#ffb800">†</font><font color="#ffc500">煩</font><font color="#ffd300"
+							>悩</font
+						><font color="#ffe100">撃</font><font color="#ffee00">滅</font><font color="#fffc00"
+							>†</font
+						><font color="#ffff00">煩</font><font color="#e0ef00">悩</font><font color="#b9dc00"
+							>撃</font
+						><font color="#92c900">滅</font><font color="#6cb500">†</font><font color="#45a200"
+							>煩</font
+						><font color="#1e8f00">悩</font><font color="#007c00">撃</font><font color="#008307"
+							>滅</font
+						><font color="#00972e">†</font><font color="#00aa55">煩</font><font color="#00bd7b"
+							>悩</font
+						><font color="#00d0a2">撃</font><font color="#00e4c8">滅</font><font color="#00f7ef"
+							>†</font
+						><font color="#00ffff">煩</font><font color="#00e7ff">悩</font><font color="#00c1ff"
+							>撃</font
+						><font color="#009aff">滅</font><font color="#0073ff">†</font><font color="#004dff"
+							>煩</font
+						><font color="#0026ff">悩</font><font color="#0000ff">撃</font><font color="#0000ff"
+							>滅</font
+						></font
+					></marquee
+				>
 			</div>
 		{/if}
 	{/await}
@@ -105,9 +106,8 @@
 		</font>
 	</h3>
 	<h3>
-		<!-- Cloudflare Access answers with its login page, so this has to be a full page load -->
 		<font color="blue">
-			<a href="/apply" class="underline" data-sveltekit-reload>アウトプットを申請する</a>
+			<a href="/" class="underline">2026年のページ</a>
 		</font>
 	</h3>
 	<div>
