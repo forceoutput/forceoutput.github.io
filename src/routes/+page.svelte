@@ -1,12 +1,11 @@
 <script lang="ts">
-	/** @type {import('./$types').PageData} */
-	export let data;
+	let { data } = $props();
 
 	// Plain values, not promises, so that `{#await}` renders them on the server too
-	const counts = {
+	const counts = $derived({
 		blogCount: data.responseData.data.length,
 		releaseCount: data.responseData.release.length
-	};
+	});
 </script>
 
 <svelte:head>
