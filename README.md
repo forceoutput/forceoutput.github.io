@@ -51,3 +51,19 @@ pnpm dev:worker # or a development build in wrangler dev
 ```
 
 `pnpm dev:worker` leaves a development build in `.svelte-kit`. Run `pnpm build` before you deploy by hand.
+
+### Webhooks
+
+Admins register webhooks at `/admin/webhooks`, and every new submission is sent to all of them. Slack and Discord get a message, and any other `https` URL gets this JSON:
+
+```json
+{
+	"event": "submission.created",
+	"blogTitle": "Title of the post",
+	"blogUrl": "https://blog.example.com/post",
+	"submittedAt": "2026-12-26T12:34:56.789Z",
+	"adminUrl": "https://108.forceoutput.workers.dev/admin"
+}
+```
+
+`event` is `webhook.test` for a test notification. The applicant's email address is never sent. `blogTitle` and `blogUrl` are what the applicant typed, so escape them before you show them. A webhook is tried once, and the page shows the last result.

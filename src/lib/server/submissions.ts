@@ -32,7 +32,7 @@ const VARIATION_SELECTOR = /[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu;
 /** Control, zero-width, bidirectional and other characters that cannot be seen */
 const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/u;
 
-function textError(value: string, max: number) {
+export function textError(value: string, max: number) {
 	const visible = value.replace(EMOJI_JOINER, '').replace(VARIATION_SELECTOR, '').trim();
 	if (!visible) return '入力してください。';
 	if ([...value].length > max) return `${max}文字以内で入力してください。`;

@@ -1,4 +1,4 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, ExecutionContext } from '@cloudflare/workers-types';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
@@ -12,6 +12,7 @@ declare global {
 		// interface PageData {}
 		// interface PageState {}
 		interface Platform {
+			ctx: ExecutionContext;
 			env: {
 				DB: D1Database;
 				/** `<team>.cloudflareaccess.com` */
