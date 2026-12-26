@@ -1,6 +1,6 @@
 # Terraform（Cloudflare Access と D1）
 
-`/apply`・`/my`・`/admin` のログイン（Cloudflare Access）と、申請を保存する D1 データベースを管理します。
+`/apply`・`/my`・`/admin` のログイン（Cloudflare Access）と、申請を保存する D1 データベースを管理します。サイトの URL は <https://108.forceoutput.workers.dev> です（Worker の名前が `108`、`workers.dev` のサブドメインが `forceoutput`）。
 
 **対象は `forceoutput` という名前の Cloudflare アカウントだけです。** アカウント ID、R2 バケット、API トークン、`workers.dev` のサブドメインは、すべてこのアカウントのものを使います。複数のアカウントが見える人は、ダッシュボードで `forceoutput` に切り替えてから作業してください。
 
@@ -23,7 +23,7 @@
 
 ## 導入手順
 
-コマンドは bash（Git Bash、WSL、macOS）用です。Terraform は 1.11 以上が必要です（確認は 1.17.3）。PR #1 がデプロイ済みで、`forceoutput.<サブドメイン>.workers.dev` が開ける状態から始め、申請フォーム（PR #2）をマージする前に終えます。
+コマンドは bash（Git Bash、WSL、macOS）用です。Terraform は 1.11 以上が必要です（確認は 1.17.3）。PR #1 がデプロイ済みで、<https://108.forceoutput.workers.dev> が開ける状態から始め、申請フォーム（PR #2）をマージする前に終えます。
 
 ### 1. Zero Trust を有効にする（手動）
 
@@ -67,7 +67,7 @@ API のドキュメントでは、`Edit` は `Write` と書かれています。
 ```bash
 cd infra/terraform
 cp backend.hcl.example backend.hcl           # バケット名と、アカウント ID 入りのエンドポイント
-cp terraform.tfvars.example terraform.tfvars # アカウント ID、サブドメイン、クライアント ID、管理者
+cp terraform.tfvars.example terraform.tfvars # アカウント ID、クライアント ID、管理者
 
 # 入力した値は画面にも履歴にも残りません
 read -rs AWS_ACCESS_KEY_ID && export AWS_ACCESS_KEY_ID                       # 手順 2
@@ -113,17 +113,17 @@ pnpm exec wrangler login
 # テーブル（申請フォームの最新のコミットを含むブランチで実行する）
 (cd ../.. && pnpm exec wrangler d1 migrations apply DB --remote)
 
-# シークレット（infra/terraform から。Worker は forceoutput）
-terraform output -raw access_aud       | pnpm exec wrangler secret put ACCESS_AUD --name forceoutput
-terraform output -raw access_admin_aud | pnpm exec wrangler secret put ACCESS_ADMIN_AUD --name forceoutput
-terraform output -raw admin_emails     | pnpm exec wrangler secret put ADMIN_EMAILS --name forceoutput
-pnpm exec wrangler secret put ACCESS_TEAM_DOMAIN --name forceoutput   # <team>.cloudflareaccess.com を入力
+# シークレット（infra/terraform から。Worker の名前は 108）
+terraform output -raw access_aud       | pnpm exec wrangler secret put ACCESS_AUD --name 108
+terraform output -raw access_admin_aud | pnpm exec wrangler secret put ACCESS_ADMIN_AUD --name 108
+terraform output -raw admin_emails     | pnpm exec wrangler secret put ADMIN_EMAILS --name 108
+pnpm exec wrangler secret put ACCESS_TEAM_DOMAIN --name 108   # <team>.cloudflareaccess.com を入力
 ```
 
 ### 8. 申請フォームをマージする
 
 1. Workers Builds の API トークンに **D1 Edit** を足します（My Profile → API Tokens）。足さないとデプロイが失敗する見込みです。
-2. Workers & Pages → `forceoutput` → Settings → Domains & Routes で **Version URLs を Disable** にします。`<version>-forceoutput.…` の URL は Access の対象外で、本番の D1 につながるためです。
+2. Workers & Pages → `108` → Settings → Domains & Routes で **Version URLs を Disable** にします。`<version>-108.forceoutput.workers.dev` の URL は Access の対象外で、本番の D1 につながるためです。
 3. PR #2 をマージします。Workers Builds がデプロイします。
 4. デプロイ後も Version URLs が Disable のままか確認します。
 
@@ -144,14 +144,14 @@ pnpm exec wrangler secret put ACCESS_TEAM_DOMAIN --name forceoutput   # <team>.c
 
 Access のパスは、そのパス自体と配下すべてに効きます。クエリは見ません（[公式](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)）。
 
-| リクエスト                                        | 対象                                                                                               |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `/apply`、`/my`、`/admin`（GET も POST も）       | ○                                                                                                  |
-| `/apply/__data.json` など、SvelteKit のデータ取得 | ○ 配下                                                                                             |
-| `/admin?/approve` など、フォームの送信            | ○ クエリは無関係                                                                                   |
-| `/`、`/2024`、`/_app/*`                           | 対象外（公開）                                                                                     |
-| `/%61pply` のような別表記                         | Access が効かない可能性があります。その場合も Worker がトークンを確認し、なければ 401 で拒否します |
-| Version URLs（`<version>-forceoutput.…`）         | 対象外。手順 8 で無効にします                                                                      |
+| リクエスト                                              | 対象                                                                                               |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `/apply`、`/my`、`/admin`（GET も POST も）             | ○                                                                                                  |
+| `/apply/__data.json` など、SvelteKit のデータ取得       | ○ 配下                                                                                             |
+| `/admin?/approve` など、フォームの送信                  | ○ クエリは無関係                                                                                   |
+| `/`、`/2024`、`/_app/*`                                 | 対象外（公開）                                                                                     |
+| `/%61pply` のような別表記                               | Access が効かない可能性があります。その場合も Worker がトークンを確認し、なければ 401 で拒否します |
+| Version URLs（`<version>-108.forceoutput.workers.dev`） | 対象外。手順 8 で無効にします                                                                      |
 
 `/apply` などの下ではない場所にログインが必要なページを足すときは、`access.tf` の `destinations` にも足します。
 
@@ -184,8 +184,8 @@ Worker のシークレットを消します。Worker が 503 を返すので、�
 ```bash
 unset CLOUDFLARE_API_TOKEN
 export CLOUDFLARE_ACCOUNT_ID=<forceoutput のアカウント ID>
-pnpm exec wrangler secret delete ACCESS_AUD --name forceoutput         # /apply と /my
-pnpm exec wrangler secret delete ACCESS_ADMIN_AUD --name forceoutput   # /admin も止めるとき
+pnpm exec wrangler secret delete ACCESS_AUD --name 108         # /apply と /my
+pnpm exec wrangler secret delete ACCESS_ADMIN_AUD --name 108   # /admin も止めるとき
 ```
 
 手順 8 で Version URLs を無効にしていないと、古いバージョンの URL が消す前のシークレットで動き続ける可能性があります。再開するときは、手順 7 の `ACCESS_AUD` と `ACCESS_ADMIN_AUD` を登録し直します。

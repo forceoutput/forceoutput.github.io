@@ -1,5 +1,4 @@
 locals {
-  hostname     = "forceoutput.${var.workers_subdomain}.workers.dev"
   admin_emails = sort([for email in var.admin_emails : lower(email)])
 
   # Always a list, also when empty: without a value the provider would keep the old exclusions
@@ -51,8 +50,8 @@ resource "cloudflare_zero_trust_access_application" "members" {
   type       = "self_hosted"
 
   destinations = [
-    { type = "public", uri = "${local.hostname}/apply" },
-    { type = "public", uri = "${local.hostname}/my" },
+    { type = "public", uri = "${var.hostname}/apply" },
+    { type = "public", uri = "${var.hostname}/my" },
   ]
 
   allowed_idps              = [cloudflare_zero_trust_access_identity_provider.google.id]
@@ -74,7 +73,7 @@ resource "cloudflare_zero_trust_access_application" "admin" {
   type       = "self_hosted"
 
   destinations = [
-    { type = "public", uri = "${local.hostname}/admin" },
+    { type = "public", uri = "${var.hostname}/admin" },
   ]
 
   allowed_idps              = [cloudflare_zero_trust_access_identity_provider.google.id]

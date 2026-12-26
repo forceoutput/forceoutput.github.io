@@ -4,13 +4,13 @@
 # ID of the Cloudflare account named forceoutput
 account_id = "REPLACE-ME"
 
-# <workers_subdomain>.workers.dev, in the same account
-workers_subdomain = "REPLACE-ME"
-
 google_client_id = "REPLACE-ME.apps.googleusercontent.com"
 
 # Keep this the same as the Worker secret ADMIN_EMAILS
 admin_emails = ["admin@example.com"]
+
+# Optional. Only if the site moves to another address
+# hostname = "108.forceoutput.workers.dev"
 
 # Optional. People who may not use /apply and /my
 # blocked_emails = ["someone@example.com"]

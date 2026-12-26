@@ -8,13 +8,14 @@ variable "account_id" {
   }
 }
 
-variable "workers_subdomain" {
-  description = "The account's workers.dev subdomain, without \".workers.dev\"."
+variable "hostname" {
+  description = "Hostname of the site: <Worker name>.<workers.dev subdomain>.workers.dev."
   type        = string
+  default     = "108.forceoutput.workers.dev"
 
   validation {
-    condition     = can(regex("^[a-z0-9-]+$", var.workers_subdomain))
-    error_message = "Write only the subdomain: \"example\", not \"example.workers.dev\"."
+    condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.hostname))
+    error_message = "Write only the hostname, without https:// and without a path."
   }
 }
 
