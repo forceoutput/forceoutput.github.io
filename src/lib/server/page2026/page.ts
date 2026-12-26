@@ -81,7 +81,7 @@ function meter({ posts, powerTenths }: Approved) {
 <h2>煩悩メーター</h2>
 <div class="box" id="beads">
 <table width="100%" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
-<td>アウトプットパワー<br><b>${formatPower(powerTenths)}</b> OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観でAIの労力が記事の8割を超えると思った場合のOPは0.1で換算されます。</span></td>
+<td>アウトプットパワー<br><b>${formatPower(powerTenths)}</b> OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0.1 で換算されます。</span></td>
 <td class="count" width="170" valign="top">記事数<br><b>${count}</b> 記事 / ${GOAL} 記事</td>
 </tr></table>
 <p>${beads(count)}</p>
