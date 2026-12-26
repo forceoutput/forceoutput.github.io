@@ -126,7 +126,7 @@ function side(posts: Post[]) {
 <h2>開催のご案内</h2>
 <div class="box">
 <dl>
-<dt>日時</dt><dd>2026/12/27(日)〜2026/12/31(木) 23:59 GMT+9まで</dd>
+<dt>日時</dt><dd>2026/12/27(日)〜2026/12/31(木) 23:59<br>GMT+9まで</dd>
 <dt>会場</dt><dd>札幌、池袋、旭川、世界</dd>
 <dt>目標</dt><dd>ブログ ${GOAL} 記事</dd>
 </dl>
