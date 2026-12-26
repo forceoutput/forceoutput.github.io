@@ -65,24 +65,35 @@ function beads(count: number) {
 	});
 }
 
+/** One colour for every letter. A step of 2 gives even a short text distant colours. */
+function rainbow(text: string, step = 1) {
+	return [...text].map(
+		(char, index) => html`<font color="${RAINBOW[(index * step) % RAINBOW.length]}">${char}</font>`
+	);
+}
+
 /** MARQUEE is not in HTML 4.01. tools/lint-2026/html401.js allows it, with this attribute only. */
 function victory(words: string) {
-	const letters = [...words].map(
-		(char, index) => html`<font color="${RAINBOW[index % RAINBOW.length]}">${char}</font>`
-	);
-	return html`<p id="victory"><marquee scrollamount="8">${letters}</marquee></p>`;
+	return html`<p id="victory"><marquee scrollamount="8">${rainbow(words)}</marquee></p>`;
+}
+
+/** A number of the meter, in a rainbow once it has reached the goal */
+function meterCount(text: string, reached: boolean) {
+	return reached ? html`<b class="rainbow">${rainbow(text, 2)}</b>` : html`<b>${text}</b>`;
 }
 
 function meter({ posts, powerTenths }: Approved) {
 	const count = posts.length;
 	const left = GOAL - count;
-	const words = powerTenths >= GOAL * 10 ? '真・煩悩撃滅' : count >= GOAL ? '煩悩撃滅' : undefined;
+	const reachedPosts = count >= GOAL;
+	const reachedPower = powerTenths >= GOAL * 10;
+	const words = reachedPower ? '真・煩悩撃滅' : reachedPosts ? '煩悩撃滅' : undefined;
 	return html`
 <h2>煩悩メーター</h2>
 <div class="box" id="beads">
 <table width="100%" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
-<td>アウトプットパワー<br><b>${formatPower(powerTenths)}</b> OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0.1 で換算されます。</span></td>
-<td class="count" width="170" valign="top">記事数<br><b>${count}</b> 記事 / ${GOAL} 記事</td>
+<td>アウトプットパワー<br>${meterCount(formatPower(powerTenths), reachedPower)} OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0.1 で換算されます。</span></td>
+<td class="count" width="170" valign="top">記事数<br>${meterCount(String(count), reachedPosts)} 記事 / ${GOAL} 記事</td>
 </tr></table>
 <p>${beads(count)}</p>
 ${words && victory(words)}

@@ -151,6 +151,10 @@ export const STYLE = css`
 		line-height: 1.2;
 		color: #b54400;
 	}
+	#beads td b.rainbow {
+		padding: 0 6px;
+		background: #12212e;
+	}
 	#beads .count {
 		border-left: 1px solid #a5b3be;
 	}

@@ -101,6 +101,16 @@ function victoryOf(text) {
 	return marquee?.replace(/<[^>]*>/g, '');
 }
 
+/** A number of the meter, and whether it is a rainbow @param {string} text @param {string} unit */
+function meterOf(text, unit) {
+	const found = new RegExp(`<b( class="rainbow")?>(.*?)</b> ${unit} / 108 ${unit}`).exec(text);
+	assert.ok(found);
+	const colors = found[2].match(/<font color="[^"]*">/g) ?? [];
+	const number = found[2].replace(/<[^>]*>/g, '');
+	assert.equal(new Set(colors).size, found[1] ? number.length : 0);
+	return { number, rainbow: Boolean(found[1]) };
+}
+
 describe('the rendered page', () => {
 	for (const count of [0, 1, 30, 108, 120]) {
 		it(`is HTML 4.01 and CSS 2 with ${count} posts`, async () => {
@@ -136,12 +146,12 @@ describe('the rendered page', () => {
 			const { response, text } = await render({ env: { DB: db } });
 			assert.equal(response.status, 200);
 			assertPeriodSyntax(text);
-			assert.ok(text.includes(`<b>${power}</b> OP / 108 OP`));
+			assert.deepEqual(meterOf(text, 'OP'), { number: power, rainbow: Number(power) >= 108 });
 			assert.match(
 				text,
 				/人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0\.1 で換算されます。</
 			);
-			assert.ok(text.includes(`<b>${count}</b> 記事 / 108 記事`));
+			assert.deepEqual(meterOf(text, '記事'), { number: String(count), rainbow: count >= 108 });
 			assert.equal(text.match(/bead-on/g)?.length ?? 0, Math.min(count, 108));
 			assert.equal(text.includes(`煩悩は残り ${108 - count} 個です。`), count < 108);
 			assert.equal(text.includes('108 記事を達成しました。'), count >= 108);
