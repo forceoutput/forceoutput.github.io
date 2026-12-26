@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { applyAction, enhance } from '$app/forms';
+	import { DEADLINE_LABEL } from '$lib/deadline';
 	import { LIMITS } from '$lib/submission';
 	import { onMount, tick } from 'svelte';
 	import type { Bell } from './bell';
@@ -7,7 +8,10 @@
 	/** The confirmation page opens this long after the press, so that the bell can be seen */
 	const RINGING_MS = 2500;
 
-	let { form } = $props();
+	let { data, form } = $props();
+
+	/** The deadline can pass while the form is open */
+	const closed = $derived(data.closed || form?.closed);
 
 	const fields = [
 		{ name: 'name', label: '名前', type: 'text', max: LIMITS.name },
@@ -16,8 +20,8 @@
 		{ name: 'blogUrl', label: '記事の URL', type: 'url', max: LIMITS.url }
 	] as const;
 
-	let formElement: HTMLFormElement;
-	let canvas: HTMLCanvasElement;
+	let formElement = $state.raw<HTMLFormElement>()!;
+	let canvas = $state.raw<HTMLCanvasElement>()!;
 	let bell = $state.raw<Bell>();
 	let sending = false;
 	/** The page that confirms the submission, once there is one */
@@ -27,7 +31,7 @@
 		// Links keep loading whole pages, because an expired login redirects to another origin
 		document.body.dataset.sveltekitReload = '';
 
-		if (!navigator.gpu) return;
+		if (data.closed || !navigator.gpu) return;
 		try {
 			const { createBell } = await import('./bell');
 			bell = await createBell(canvas, () => (bell = undefined));
@@ -110,29 +114,48 @@
 {/snippet}
 
 <h2>アウトプットを申請する</h2>
-<p>承認されると、名前・プロフィール・記事が一覧に載ります。メールアドレスは公開されません。</p>
+{#if closed}
+	<p role={form ? 'alert' : undefined} tabindex="-1">
+		<font color="red">申請の受付は {DEADLINE_LABEL}で終了しました。</font>
+	</p>
+	{#if form}
+		<p>この内容は申請されていません。入力した内容は下に残しています。</p>
+	{:else}
+		<p>
+			申請の結果は<font color="blue"><a class="underline" href="/my">自分の申請</a></font
+			>で確認できます。
+		</p>
+	{/if}
+{:else}
+	<p>承認されると、名前・プロフィール・記事が一覧に載ります。メールアドレスは公開されません。</p>
+{/if}
 
 {#if form?.message}
 	<p role="alert"><font color="red">{form.message}</font></p>
 {/if}
 
-<form bind:this={formElement} method="POST" class="flex w-full max-w-xl flex-col gap-4">
-	{#each fields as field (field.name)}
-		{@render input(field, form?.errors?.[field.name])}
-	{/each}
-	<label class="flex items-baseline gap-2">
-		<input type="checkbox" name="mostlyAi" defaultChecked={form?.values?.mostlyAi} />
-		この記事の8割以上は AI によるものだと思う（自己申告。当てはまらなければ空欄のままで申請できます）
-	</label>
-	<button class="border border-black px-4 py-2">申請する</button>
-</form>
-
-<div class="w-full max-w-xl text-center">
-	<p role="status" class="min-h-6">
-		{#if confirmation}
-			申請しました。<a class="text-[blue] underline" href={confirmation}>完了ページへ</a>
+<!-- Someone who sent the form too late keeps what they typed -->
+{#if !data.closed || form}
+	<form bind:this={formElement} method="POST" class="flex w-full max-w-xl flex-col gap-4">
+		{#each fields as field (field.name)}
+			{@render input(field, form?.errors?.[field.name])}
+		{/each}
+		<label class="flex items-baseline gap-2">
+			<input type="checkbox" name="mostlyAi" defaultChecked={form?.values?.mostlyAi} />
+			この記事の8割以上は AI によるものだと思う（自己申告。当てはまらなければ空欄のままで申請できます）
+		</label>
+		{#if !closed}
+			<button class="border border-black px-4 py-2">申請する</button>
 		{/if}
-	</p>
-	<canvas bind:this={canvas} class="h-72 w-full {bell ? 'block' : 'hidden'}" aria-hidden="true"
-	></canvas>
-</div>
+	</form>
+
+	<div class="w-full max-w-xl text-center">
+		<p role="status" class="min-h-6">
+			{#if confirmation}
+				申請しました。<a class="text-[blue] underline" href={confirmation}>完了ページへ</a>
+			{/if}
+		</p>
+		<canvas bind:this={canvas} class="h-72 w-full {bell ? 'block' : 'hidden'}" aria-hidden="true"
+		></canvas>
+	</div>
+{/if}

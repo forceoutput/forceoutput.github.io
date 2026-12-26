@@ -1,3 +1,4 @@
+import { isClosed } from '$lib/deadline';
 import {
 	createSubmission,
 	readText,
@@ -6,10 +7,12 @@ import {
 } from '$lib/server/submissions';
 import { notifyWebhooks } from '$lib/server/webhooks';
 import { fail, redirect } from '@sveltejs/kit';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 // The bell needs JavaScript. The other pages of this group stay without it, see the layout.
 export const csr = true;
+
+export const load: PageServerLoad = () => ({ closed: isClosed() });
 
 export const actions: Actions = {
 	default: async ({ request, locals, platform, url }) => {
@@ -22,6 +25,8 @@ export const actions: Actions = {
 			mostlyAi: form.has('mostlyAi')
 		};
 
+		if (isClosed()) return fail(403, { values, closed: true });
+
 		const errors = validateSubmission(values);
 		if (errors) return fail(400, { values, errors });
 
@@ -31,6 +36,7 @@ export const actions: Actions = {
 			values,
 			values.mostlyAi
 		);
+		if (result === 'closed') return fail(403, { values, closed: true });
 		if (result === 'duplicate') {
 			const errors: SubmissionErrors = {
 				blogUrl: 'この記事はすでに申請されているか、一覧に載っています。'
