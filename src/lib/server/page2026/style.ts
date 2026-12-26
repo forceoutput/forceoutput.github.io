@@ -67,7 +67,7 @@ export const STYLE = css`
 	#title .credit {
 		padding-top: 10px;
 	}
-	#title .credit a {
+	#title p a {
 		color: #7fd8ff;
 	}
 	#menu {

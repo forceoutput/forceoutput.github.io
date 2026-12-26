@@ -210,7 +210,7 @@ ${approved.posts.length > 0 ? html`<div class="box">` : undefined}${postList(app
 <table width="730" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
 <td>
 <h1>力強くブログを108記事アウトプットする日 in 2026</h1>
-<p>「さもなくばイメージ画像のように「あとはやるだけ」のものが複雑に絡み合って足枷になるぞ」 -- tomio2480</p>
+<p>「さもなくばイメージ画像のように「あとはやるだけ」のものが複雑に絡み合って足枷になるぞ」 -- <a href="https://x.com/tomio2480" target="_blank">tomio2480</a></p>
 <p class="credit"><a href="/2026/chairs.jpg" target="_blank">イメージ画像(クリックで拡大)</a> / 出典: <a href="${PHOTO_URL}" target="_blank">connpass(2024 年の回)</a></p>
 </td>
 <td width="164" align="right"><a href="/2026/chairs.jpg" target="_blank"><img src="/2026/chairs-small.jpg" width="144" height="108" alt="イメージ画像: 絡み合って積み重なった白い椅子とテーブル" class="photo"></a></td>
