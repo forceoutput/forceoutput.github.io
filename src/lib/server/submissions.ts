@@ -22,7 +22,7 @@ const COLUMNS = `id, email, name, profile_url AS profileUrl, blog_title AS blogT
 	reviewed_by AS reviewedBy, rejection_note AS rejectionNote`;
 
 /**
- * Runs a query with the columns of migration 0002, or without them while the database is still
+ * Runs a query with the columns of migration 0004, or without them while the database is still
  * waiting for it, so that a deploy ahead of the migration does not break the pages.
  */
 async function withNewColumns<T>(query: (migrated: boolean) => Promise<T>) {
@@ -32,7 +32,7 @@ async function withNewColumns<T>(query: (migrated: boolean) => Promise<T>) {
 		const missing =
 			cause instanceof Error && /no (such )?column.*(mostly_ai|article_number)/.test(cause.message);
 		if (!missing) throw cause;
-		console.warn('Migration 0002 is not applied: mostly_ai and article_number are left out');
+		console.warn('Migration 0004 is not applied: mostly_ai and article_number are left out');
 		return query(false);
 	}
 }
