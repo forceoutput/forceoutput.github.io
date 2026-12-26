@@ -95,6 +95,12 @@ function assertPeriodSyntax(text) {
 	assert.doesNotMatch(text, /<script|<link[^>]*stylesheet|<[^>]*\s(style|on\w+)\s*=/i);
 }
 
+/** The words in the marquee @param {string} text */
+function victoryOf(text) {
+	const marquee = /<p id="victory"><marquee scrollamount="8">(.*?)<\/marquee>/.exec(text)?.[1];
+	return marquee?.replace(/<[^>]*>/g, '');
+}
+
 describe('the rendered page', () => {
 	for (const count of [0, 1, 30, 108, 120]) {
 		it(`is HTML 4.01 and CSS 2 with ${count} posts`, async () => {
@@ -106,18 +112,20 @@ describe('the rendered page', () => {
 			assertPeriodSyntax(text);
 			assert.equal(text.match(/<td class="title">/g)?.length ?? 0, count);
 			assert.equal(text.match(/bead-on/g)?.length ?? 0, Math.min(count, 108));
-			assert.equal(text.includes('id="victory"'), count >= 108);
+			assert.equal(victoryOf(text), count >= 108 ? '真・煩悩撃滅' : undefined);
 			assert.match(text, /href="\/apply"/);
 		});
 	}
 
-	for (const { count, byAi, power, left, beads } of [
-		{ count: 1, byAi: 1, power: '0.1', left: '107.9', beads: 0 },
-		{ count: 3, byAi: 3, power: '0.3', left: '107.7', beads: 0 },
-		{ count: 12, byAi: 10, power: '3', left: '105', beads: 3 },
-		{ count: 108, byAi: 1, power: '107.1', left: '0.9', beads: 107 },
-		{ count: 117, byAi: 10, power: '108', left: undefined, beads: 108 },
-		{ count: 120, byAi: 7, power: '113.7', left: undefined, beads: 108 }
+	for (const { count, byAi, power } of [
+		{ count: 1, byAi: 1, power: '0.1' },
+		{ count: 3, byAi: 3, power: '0.3' },
+		{ count: 12, byAi: 10, power: '3' },
+		{ count: 107, byAi: 1, power: '106.1' },
+		{ count: 108, byAi: 1, power: '107.1' },
+		{ count: 116, byAi: 9, power: '107.9' },
+		{ count: 117, byAi: 10, power: '108' },
+		{ count: 120, byAi: 7, power: '113.7' }
 	]) {
 		it(`shows ${power} OP for ${count} posts, ${byAi} of them by AI`, async () => {
 			const db = createDb();
@@ -128,12 +136,17 @@ describe('the rendered page', () => {
 			const { response, text } = await render({ env: { DB: db } });
 			assert.equal(response.status, 200);
 			assertPeriodSyntax(text);
-			assert.ok(text.includes(`<b class="power">${power}</b> OP / 108 OP`));
-			assert.ok(text.includes('人間の力による真のアウトプットパワーが煩悩を吹き飛ばす'));
-			assert.ok(text.includes(`<b>${count}</b> 記事`));
-			assert.equal(text.match(/bead-on/g)?.length ?? 0, beads);
-			assert.equal(text.match(/煩悩は残り ([\d.]+) OP/)?.[1], left);
-			assert.equal(text.includes('id="victory"'), left === undefined);
+			assert.ok(text.includes(`<b>${power}</b> OP / 108 OP`));
+			assert.match(
+				text,
+				/人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0\.1 で換算されます。</
+			);
+			assert.ok(text.includes(`<b>${count}</b> 記事 / 108 記事`));
+			assert.equal(text.match(/bead-on/g)?.length ?? 0, Math.min(count, 108));
+			assert.equal(text.includes(`煩悩は残り ${108 - count} 個です。`), count < 108);
+			assert.equal(text.includes('108 記事を達成しました。'), count >= 108);
+			const words = Number(power) >= 108 ? '真・煩悩撃滅' : '煩悩撃滅';
+			assert.equal(victoryOf(text), count >= 108 ? words : undefined);
 		});
 	}
 
@@ -152,7 +165,7 @@ describe('the rendered page', () => {
 		addPosts(db, 12);
 		const { response, text } = await render({ env: { DB: db } });
 		assert.equal(response.status, 200);
-		assert.ok(text.includes('<b class="power">12</b> OP / 108 OP'));
+		assert.ok(text.includes('<b>12</b> OP / 108 OP'));
 	});
 
 	it('stays up, uncached, when the posts cannot be read', async () => {
@@ -183,12 +196,23 @@ describe('the DTD check', () => {
 		assert.deepEqual(checkHtml(wrap(body)), []);
 	});
 
+	it('accepts a marquee, the one exception', () => {
+		const body = '<p><marquee scrollamount="8">a<font color="red">b</font></marquee></p>';
+		assert.deepEqual(checkHtml(wrap(body)), []);
+	});
+
 	for (const body of [
 		'<section>a</section>',
 		'<main>a</main>',
 		'<video src="a"></video>',
 		'<svg></svg>',
-		'<marquee>a</marquee>',
+		'<marquee behavior="alternate">a</marquee>',
+		'<marquee class="a">a</marquee>',
+		'<marquee onstart="a">a</marquee>',
+		'<marquee scrollamount="a">a</marquee>',
+		'<marquee><a href="a">a</a></marquee>',
+		'<marquee>a',
+		'<blink>a</blink>',
 		'<p data-a="1">a</p>',
 		'<p role="note">a</p>',
 		'<p aria-label="a">a</p>',

@@ -18,28 +18,18 @@ export type Approved = {
 
 const SITE_URL = 'https://108.forceoutput.workers.dev/';
 const EVENT_URL = 'https://forceoutput.connpass.com/event/411700/';
-/** The event of 2024, where the photo comes from */
-const PHOTO_URL = 'https://forceoutput.connpass.com/event/339151/';
+/** The event of 2023-08-11, where the photo comes from */
+const PHOTO_URL = 'https://forceoutput.connpass.com/event/290439/';
 const TAG_URL = `https://x.com/hashtag/${encodeURIComponent('力強くアウトプットする日')}`;
 const SHARE_URL = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`#力強くアウトプットする日\n${SITE_URL}`)}`;
 
-/** In OP. The number of posts has no goal. */
+/** The number of posts to reach. As much OP is celebrated more. */
 const GOAL = 108;
 const BEADS_PER_ROW = 27;
 const NEW_POSTS = 5;
 const HISTORY_DAYS = 7;
 
-const VICTORY = [
-	['煩', '#ff3200'],
-	['悩', '#ff9600'],
-	['撃', '#ffe100'],
-	['滅', '#6cd500'],
-	['†', '#00d0a2'],
-	['煩', '#00c1ff'],
-	['悩', '#4d8dff'],
-	['撃', '#b478ff'],
-	['滅', '#ff64c8']
-];
+const RAINBOW = ['#ff3200', '#ff9600', '#ffe100', '#6cd500', '#00c1ff', '#4d8dff', '#b478ff'];
 
 const dayFormat = new Intl.DateTimeFormat('ja-JP', {
 	month: '2-digit',
@@ -67,32 +57,37 @@ function formatPower(tenths: number) {
 	return `${(tenths - rest) / 10}${rest ? `.${rest}` : ''}`;
 }
 
-/** One bead for every whole OP */
-function beads(powerTenths: number) {
+function beads(count: number) {
 	return Array.from({ length: GOAL }, (_, index) => {
-		const name = (index + 1) * 10 <= powerTenths ? 'on' : 'off';
+		const name = index < count ? 'on' : 'off';
 		const end = (index + 1) % BEADS_PER_ROW === 0 ? html`<br>` : undefined;
 		return html`<img src="/2026/bead-${name}.gif" width="18" height="18" alt="">${end}`;
 	});
 }
 
+/** MARQUEE is not in HTML 4.01. tools/lint-2026/html401.js allows it, with this attribute only. */
+function victory(words: string) {
+	const letters = [...words].map(
+		(char, index) => html`<font color="${RAINBOW[index % RAINBOW.length]}">${char}</font>`
+	);
+	return html`<p id="victory"><marquee scrollamount="8">${letters}</marquee></p>`;
+}
+
 function meter({ posts, powerTenths }: Approved) {
-	const left = GOAL * 10 - powerTenths;
+	const count = posts.length;
+	const left = GOAL - count;
+	const words = powerTenths >= GOAL * 10 ? '真・煩悩撃滅' : count >= GOAL ? '煩悩撃滅' : undefined;
 	return html`
 <h2>煩悩メーター</h2>
 <div class="box" id="beads">
 <table width="100%" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
-<td>アウトプットパワー<br><b class="power">${formatPower(powerTenths)}</b> OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす</td>
-<td class="count" width="170" valign="top">記事数<br><b>${posts.length}</b> 記事</td>
+<td>アウトプットパワー<br><b>${formatPower(powerTenths)}</b> OP / ${GOAL} OP<br>人間の力による真のアウトプットパワーが煩悩を吹き飛ばす<br><span class="note">※投稿者の主観で、文章生成の8割以上が AI によるものと思った場合の OP は 0.1 で換算されます。</span></td>
+<td class="count" width="170" valign="top">記事数<br><b>${count}</b> 記事 / ${GOAL} 記事</td>
 </tr></table>
-<p>${beads(powerTenths)}</p>
-${
-	left > 0
-		? html`<p>煩悩は残り ${formatPower(left)} OP です。</p>`
-		: html`<p id="victory">${VICTORY.map(([char, color]) => html`<font color="${color}">${char}</font>`)}</p>
-<p>${GOAL} OP を達成しました。</p>`
-}
-<p class="note">1 記事で 1 OP です。8 割以上が AI によるものと自己申告した記事は 0.1 OP です。</p>
+<p>${beads(count)}</p>
+${words && victory(words)}
+${left > 0 ? html`<p>煩悩は残り ${left} 個です。</p>` : html`<p>${GOAL} 記事を達成しました。</p>`}
+<p class="note">1 記事で 1 OP です。文章生成の8割以上が AI によるものと自己申告した記事は 0.1 OP です。</p>
 </div>`;
 }
 
@@ -146,7 +141,7 @@ function side(posts: Post[]) {
 <dl>
 <dt>日時</dt><dd>2026/12/27(日)〜2026/12/31(木) 23:59<br>GMT+9まで</dd>
 <dt>会場</dt><dd>札幌、池袋、旭川、世界</dd>
-<dt>目標</dt><dd>${GOAL} OP(アウトプットパワー)</dd>
+<dt>目標</dt><dd>ブログ ${GOAL} 記事</dd>
 </dl>
 <p><img src="/2026/arrow.gif" width="9" height="9" alt=""> <a href="${EVENT_URL}" target="_blank">connpass で参加する</a></p>
 </div>
@@ -211,7 +206,7 @@ ${approved.posts.length > 0 ? html`<div class="box">` : undefined}${postList(app
 <td>
 <h1>力強くブログを108記事アウトプットする日 in 2026</h1>
 <p>「さもなくばイメージ画像のように「あとはやるだけ」のものが複雑に絡み合って足枷になるぞ」 -- <a href="https://x.com/tomio2480" target="_blank">tomio2480</a></p>
-<p class="credit"><a href="/2026/chairs.jpg" target="_blank">イメージ画像(クリックで拡大)</a> / 出典: <a href="${PHOTO_URL}" target="_blank">connpass(2024 年の回)</a></p>
+<p class="credit"><a href="/2026/chairs.jpg" target="_blank">イメージ画像(クリックで拡大)</a> / 出典: <a href="${PHOTO_URL}" target="_blank">connpass(2023/08/11 の回)</a></p>
 </td>
 <td width="164" align="right"><a href="/2026/chairs.jpg" target="_blank"><img src="/2026/chairs-small.jpg" width="144" height="108" alt="イメージ画像: 絡み合って積み重なった白い椅子とテーブル" class="photo"></a></td>
 </tr></table>

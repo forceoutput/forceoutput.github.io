@@ -142,7 +142,7 @@
 		{/each}
 		<label class="flex items-baseline gap-2">
 			<input type="checkbox" name="mostlyAi" defaultChecked={form?.values?.mostlyAi} />
-			この記事の8割以上は AI によるものだと思う（自己申告。当てはまらなければ空欄のままで申請できます）
+			この記事の文章生成の8割以上は AI によるものだと思う（自己申告。当てはまらなければ空欄のままで申請できます）
 		</label>
 		{#if !closed}
 			<button class="border border-black px-4 py-2">申請する</button>
