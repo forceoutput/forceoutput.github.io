@@ -1,4 +1,5 @@
 import type { D1Database } from '@cloudflare/workers-types';
+import { CLOSES_AT } from '$lib/deadline';
 import {
 	LIMITS,
 	type OwnSubmission,
@@ -92,7 +93,7 @@ export async function createSubmission(
 	email: string,
 	input: SubmissionInput,
 	mostlyAi: boolean
-): Promise<'created' | 'duplicate' | 'limited'> {
+): Promise<'created' | 'duplicate' | 'limited' | 'closed'> {
 	try {
 		const key = blogUrlKey(input.blogUrl);
 		const approved = await db
@@ -101,16 +102,19 @@ export async function createSubmission(
 			.first();
 		if (approved) return 'duplicate';
 
-		// The limits are part of the INSERT so that parallel requests cannot pass them together
+		// The limits are part of the INSERT so that parallel requests cannot pass them together, and
+		// so is the deadline, so that created_at is never past it
+		const closesAt = CLOSES_AT.toISOString();
 		const insert = (migrated: boolean) =>
 			db
 				.prepare(
 					`INSERT INTO submissions (email, name, profile_url, blog_title, blog_url,
 						blog_url_key, blog_url_hint${migrated ? ', mostly_ai, article_number' : ''})
-					SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7${migrated ? `, ?10, ${NEXT_ARTICLE_NUMBER}` : ''}
+					SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7${migrated ? `, ?11, ${NEXT_ARTICLE_NUMBER}` : ''}
 					WHERE (SELECT COUNT(*) FROM submissions WHERE email = ?1
 							AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hour')) < ?8
-						AND (SELECT COUNT(*) FROM submissions WHERE email = ?1 AND status = 'pending') < ?9`
+						AND (SELECT COUNT(*) FROM submissions WHERE email = ?1 AND status = 'pending') < ?9
+						AND strftime('%Y-%m-%dT%H:%M:%fZ', 'now') < ?10`
 				)
 				.bind(
 					email,
@@ -122,11 +126,17 @@ export async function createSubmission(
 					blogUrlHint(input.blogUrl),
 					MAX_PER_HOUR,
 					MAX_PENDING,
+					closesAt,
 					...(migrated ? [Number(mostlyAi)] : [])
 				)
 				.run();
 		const { meta } = await withNewColumns(insert);
-		return meta.changes > 0 ? 'created' : 'limited';
+		if (meta.changes > 0) return 'created';
+		const late = await db
+			.prepare(`SELECT 1 WHERE strftime('%Y-%m-%dT%H:%M:%fZ', 'now') >= ?`)
+			.bind(closesAt)
+			.first();
+		return late ? 'closed' : 'limited';
 	} catch (cause) {
 		if (isDuplicateError(cause)) return 'duplicate';
 		throw cause;

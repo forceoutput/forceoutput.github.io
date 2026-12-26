@@ -52,6 +52,10 @@ pnpm dev:worker # or a development build in wrangler dev
 
 `pnpm dev:worker` leaves a development build in `.svelte-kit`. Run `pnpm build` before you deploy by hand.
 
+### Deadline
+
+`/apply` closes after `DEADLINE` in `src/lib/deadline.ts`, which is in Japan time. Change it for the next event. `/my` and `/admin` stay open. `pnpm test` checks the boundary.
+
 ### Webhooks
 
 Admins register webhooks at `/admin/webhooks`, and every new submission is sent to all of them. Slack and Discord get a message, and any other `https` URL gets this JSON:
