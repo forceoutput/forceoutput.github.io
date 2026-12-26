@@ -2,10 +2,11 @@
 	/** @type {import('./$types').PageData} */
 	export let data;
 
-	const countPromises = data.responseData.then((res) => ({
-		blogCount: res.data.length,
-		releaseCount: res.release.length
-	}));
+	// Plain values, not promises, so that `{#await}` renders them on the server too
+	const counts = {
+		blogCount: data.responseData.data.length,
+		releaseCount: data.responseData.release.length
+	};
 </script>
 
 <svelte:head>
@@ -39,7 +40,7 @@
 	</blockquote>
 	<h1>力強くブログを108記事アウトプットする日 in 2025</h1>
 	<h2>
-		{#await countPromises}
+		{#await counts}
 			<span>...</span>
 		{:then count}
 			<span>{count.blogCount}記事</span>
@@ -48,7 +49,7 @@
 		{/await}
 		/ 108アウトプット
 	</h2>
-	{#await countPromises then count}
+	{#await counts then count}
 		{#if count.blogCount + count.releaseCount >= 108 || new Date() >= new Date('2025-12-31T23:59:59+09:00')}
 			<!-- 久しぶりだね. font タグだよ. 後方互換性に感謝 -->	
 			<div style="width: 100%; opacity: ${(count.blogCount + count.releaseCount) / 108};">

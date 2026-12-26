@@ -1,9 +1,13 @@
 {
 	"name": "forceoutput",
 	"compatibility_date": "2026-12-01",
+	"main": ".svelte-kit/cloudflare/_worker.js",
 	"assets": {
-		"directory": "./build",
-		"html_handling": "auto-trailing-slash",
-		"not_found_handling": "404-page"
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	// Serves pages from cache according to their Cache-Control header, also on *.workers.dev
+	"cache": {
+		"enabled": true
 	}
 }
