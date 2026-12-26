@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { formatDate, LIMITS, STATUS_LABELS, type SubmissionStatus } from '$lib/submission';
+	import {
+		formatDate,
+		LIMITS,
+		mostlyAiLabel,
+		STATUS_LABELS,
+		type SubmissionStatus
+	} from '$lib/submission';
 
 	let { data, form } = $props();
 
@@ -81,6 +87,7 @@
 					>
 				</font>
 			</p>
+			<p>AI 生成の自己申告: {mostlyAiLabel(submission.mostlyAi)}</p>
 			<p class="break-all">{submission.email} / {formatDate(submission.createdAt)} 申請</p>
 			{#if submission.reviewedAt}
 				<p class="break-all">{submission.reviewedBy} / {formatDate(submission.reviewedAt)} 処理</p>

@@ -12,12 +12,23 @@ export type Submission = {
 	reviewedAt: string | null;
 	reviewedBy: string | null;
 	rejectionNote: string | null;
+	/** 1: declared as written by AI for 80% or more, 0: not declared, null: never asked */
+	mostlyAi: 0 | 1 | null;
+	/** Which post of the year it was among everyone's when it was submitted, null: not counted */
+	articleNumber: number | null;
 };
 
 /** What applicants see of their own submissions. Nothing about the reviewer. */
 export type OwnSubmission = Pick<
 	Submission,
-	'id' | 'blogTitle' | 'blogUrl' | 'status' | 'createdAt' | 'rejectionNote'
+	| 'id'
+	| 'blogTitle'
+	| 'blogUrl'
+	| 'status'
+	| 'createdAt'
+	| 'rejectionNote'
+	| 'mostlyAi'
+	| 'articleNumber'
 >;
 
 export type PossibleDuplicate = Pick<
@@ -30,6 +41,11 @@ export const STATUS_LABELS: Record<SubmissionStatus, string> = {
 	approved: '承認済み',
 	rejected: '却下'
 };
+
+export function mostlyAiLabel(mostlyAi: Submission['mostlyAi']) {
+	if (mostlyAi === null) return '不明';
+	return mostlyAi ? '8割以上が AI によるもの' : '申告なし';
+}
 
 export const LIMITS = { name: 50, blogTitle: 200, url: 2000, rejectionNote: 500 };
 
