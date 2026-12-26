@@ -67,7 +67,7 @@ export const STYLE = css`
 	#title .credit {
 		padding-top: 10px;
 	}
-	#title .credit a {
+	#title p a {
 		color: #7fd8ff;
 	}
 	#menu {
@@ -139,9 +139,21 @@ export const STYLE = css`
 	#beads {
 		text-align: center;
 	}
-	#beads b {
-		font-size: 18px;
+	#beads table {
+		margin-bottom: 8px;
+	}
+	#beads td {
+		text-align: center;
+	}
+	#beads td b {
+		font-size: 28px;
+		line-height: 1.2;
+	}
+	#beads .power {
 		color: #b54400;
+	}
+	#beads .count {
+		border-left: 1px solid #a5b3be;
 	}
 	#beads img {
 		vertical-align: top;
