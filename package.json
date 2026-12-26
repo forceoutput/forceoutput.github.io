@@ -2,6 +2,7 @@
 	"name": "forceouput.github.io",
 	"version": "2025.3",
 	"type": "module",
+	"packageManager": "pnpm@9.15.9",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
