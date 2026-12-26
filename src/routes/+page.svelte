@@ -1,12 +1,11 @@
 <script lang="ts">
-	/** @type {import('./$types').PageData} */
-	export let data;
+	let { data } = $props();
 
 	// Plain values, not promises, so that `{#await}` renders them on the server too
-	const counts = {
+	const counts = $derived({
 		blogCount: data.responseData.data.length,
 		releaseCount: data.responseData.release.length
-	};
+	});
 </script>
 
 <svelte:head>
@@ -103,6 +102,12 @@
 			<a href="https://forceoutput.connpass.com/event/372351/" class="underline" target="_blank"
 				>connpass</a
 			>
+		</font>
+	</h3>
+	<h3>
+		<!-- Cloudflare Access answers with its login page, so this has to be a full page load -->
+		<font color="blue">
+			<a href="/apply" class="underline" data-sveltekit-reload>アウトプットを申請する</a>
 		</font>
 	</h3>
 	<div>

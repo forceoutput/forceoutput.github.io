@@ -1,0 +1,35 @@
+<script lang="ts">
+	import { formatDate, STATUS_LABELS } from '$lib/submission';
+
+	let { data } = $props();
+</script>
+
+<svelte:head>
+	<title>自分の申請</title>
+</svelte:head>
+
+<h2>自分の申請</h2>
+
+{#if data.submitted}
+	<p role="status">申請しました。承認されると一覧に載ります。</p>
+{/if}
+
+<ul class="flex w-full max-w-xl flex-col gap-4">
+	{#each data.submissions as submission (submission.id)}
+		<li>
+			<p>【{STATUS_LABELS[submission.status]}】{formatDate(submission.createdAt)} 申請</p>
+			<p class="break-words">
+				<font color="blue">
+					<a class="underline" href={submission.blogUrl} target="_blank" rel="noopener noreferrer"
+						>{submission.blogTitle}</a
+					>
+				</font>
+			</p>
+			{#if submission.status === 'rejected' && submission.rejectionNote}
+				<p class="break-words">理由: {submission.rejectionNote}</p>
+			{/if}
+		</li>
+	{:else}
+		<li>まだ申請がありません。</li>
+	{/each}
+</ul>

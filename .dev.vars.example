@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+
+# Skips Cloudflare Access and signs you in as this address. Works only in a development
+# build (`pnpm dev`, `pnpm dev:worker`) opened on localhost.
+DEV_AUTH_EMAIL="me@example.com"
+# Comma-separated. Add your DEV_AUTH_EMAIL to open /admin.
+ADMIN_EMAILS="me@example.com"

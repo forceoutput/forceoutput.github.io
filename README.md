@@ -36,3 +36,18 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Submission form
+
+`/apply` and `/my` need a Cloudflare Access login, and `/admin` is only for the addresses in `ADMIN_EMAILS`. Submissions are stored in D1, and approved ones are listed on `/`.
+
+To try it on your machine:
+
+```bash
+cp .dev.vars.example .dev.vars # signs you in without Cloudflare Access, on localhost only
+pnpm db:migrate:local
+pnpm dev        # Vite
+pnpm dev:worker # or a development build in wrangler dev
+```
+
+`pnpm dev:worker` leaves a development build in `.svelte-kit`. Run `pnpm build` before you deploy by hand.
