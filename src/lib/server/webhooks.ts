@@ -17,13 +17,16 @@ export type Webhook = {
 	createdBy: string;
 	lastSentAt: string | null;
 	lastResult: string | null;
+	lastFailedAt: string | null;
+	lastFailure: string | null;
 };
 
 export async function listWebhooks(db: D1Database): Promise<Webhook[]> {
 	const { results } = await db
 		.prepare(
 			`SELECT id, name, url, created_at AS createdAt, created_by AS createdBy,
-				last_sent_at AS lastSentAt, last_result AS lastResult
+				last_sent_at AS lastSentAt, last_result AS lastResult,
+				last_failed_at AS lastFailedAt, last_failure AS lastFailure
 			FROM webhooks ORDER BY id`
 		)
 		.all<Omit<Webhook, 'maskedUrl'> & { url: string }>();
@@ -74,13 +77,21 @@ async function deliver(db: D1Database, targets: Target[], event: WebhookEvent) {
 	await Promise.all(
 		targets.map(async (target) => {
 			const result = await send(target, event);
-			await db
-				.prepare(
-					`UPDATE webhooks SET last_result = ?,
-						last_sent_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
-				)
-				.bind(result, target.id)
-				.run();
+			const failure = /^2\d\d$/.test(result) ? null : result;
+			try {
+				await db
+					.prepare(
+						`UPDATE webhooks SET last_result = ?2, last_sent_at = ?4,
+							last_failure = COALESCE(?3, last_failure),
+							last_failed_at = IIF(?3 IS NULL, last_failed_at, ?4)
+						WHERE id = ?1`
+					)
+					.bind(target.id, result, failure, new Date().toISOString())
+					.run();
+			} catch (cause) {
+				// The other webhooks are still being sent
+				console.error(cause);
+			}
 		})
 	);
 }

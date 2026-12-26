@@ -66,4 +66,4 @@ Admins register webhooks at `/admin/webhooks`, and every new submission is sent 
 }
 ```
 
-`event` is `webhook.test` for a test notification. The applicant's email address is never sent. `blogTitle` and `blogUrl` are what the applicant typed, so escape them before you show them. A webhook is tried once, and the page shows the last result.
+`event` is `webhook.test` for a test notification. The applicant's email address is never sent. `blogTitle` and `blogUrl` come from the applicant, so escape them before you show them. A webhook is tried once, and the page shows the last result and the last failure.

@@ -41,6 +41,14 @@
 						まだありません
 					{/if}
 				</p>
+				{#if webhook.lastFailedAt && webhook.lastFailure && webhook.lastFailedAt !== webhook.lastSentAt}
+					<p>
+						最後の失敗:
+						<font color="red">{describe(webhook.lastFailure)}</font>（{formatDate(
+							webhook.lastFailedAt
+						)}）
+					</p>
+				{/if}
 				<div class="flex flex-wrap gap-4">
 					<form method="POST" action="?/test">
 						<input type="hidden" name="id" value={webhook.id} />

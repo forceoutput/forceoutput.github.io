@@ -7,7 +7,7 @@ const INTERNAL_HOST =
 	/(^|\.)(localhost|localdomain|local|internal|intranet|private|corp|home|lan|home\.arpa)$/;
 
 function hostOf(url: URL) {
-	return url.hostname.replace(/\.$/, '');
+	return url.hostname.replace(/\.+$/, '');
 }
 
 export function webhookKind(url: URL): WebhookKind {

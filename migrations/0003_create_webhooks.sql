@@ -7,5 +7,8 @@ CREATE TABLE webhooks (
 	created_by TEXT NOT NULL,
 	last_sent_at TEXT,
 	-- An HTTP status, 'timeout' or 'unreachable'
-	last_result TEXT
+	last_result TEXT,
+	-- Kept when a later one succeeds, so that a lost notification stays visible
+	last_failed_at TEXT,
+	last_failure TEXT
 );

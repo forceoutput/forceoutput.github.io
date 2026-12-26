@@ -28,7 +28,7 @@ function escapeSlack(text: string) {
 
 function slackMessage(event: WebhookEvent) {
 	// In <url|label>, a "|" from the applicant would start a label of their choice
-	const blogUrl = escapeSlack(new URL(event.blogUrl).href.replaceAll('|', '%7C'));
+	const blogUrl = escapeSlack(event.blogUrl.replaceAll('|', '%7C'));
 	const lines = [
 		`記事: ${link(blogUrl)}`,
 		`申請日時: ${formatDate(event.submittedAt)}`,
@@ -56,7 +56,7 @@ function discordMessage(event: WebhookEvent) {
 			HEADINGS[event.event],
 			// Nothing inside inline code is a mention, a link or formatting
 			`タイトル: \`${event.blogTitle.replaceAll('`', "'")}\``,
-			`記事: ${link(new URL(event.blogUrl).href)}`,
+			`記事: ${link(event.blogUrl)}`,
 			`申請日時: ${formatDate(event.submittedAt)}`,
 			`管理ページ: ${link(event.adminUrl)}`
 		].join('\n'),
@@ -66,7 +66,9 @@ function discordMessage(event: WebhookEvent) {
 	};
 }
 
-export function webhookBody(url: URL, event: WebhookEvent) {
+export function webhookBody(url: URL, submitted: WebhookEvent) {
+	// The parser encodes characters such as quotes and angle brackets
+	const event = { ...submitted, blogUrl: new URL(submitted.blogUrl).href };
 	const kind = webhookKind(url);
 	if (kind === 'slack') return slackMessage(event);
 	if (kind === 'discord') return discordMessage(event);
