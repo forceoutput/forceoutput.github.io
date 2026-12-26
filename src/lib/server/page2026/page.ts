@@ -12,6 +12,8 @@ export type Post = {
 
 const SITE_URL = 'https://108.forceoutput.workers.dev/';
 const EVENT_URL = 'https://forceoutput.connpass.com/event/411700/';
+/** The event of 2024, where the photo comes from */
+const PHOTO_URL = 'https://forceoutput.connpass.com/event/339151/';
 const TAG_URL = `https://x.com/hashtag/${encodeURIComponent('力強くアウトプットする日')}`;
 const SHARE_URL = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`#力強くアウトプットする日\n${SITE_URL}`)}`;
 
@@ -124,8 +126,8 @@ function side(posts: Post[]) {
 <h2>開催のご案内</h2>
 <div class="box">
 <dl>
-<dt>日時</dt><dd>2026/12/27(日)〜28(月)</dd>
-<dt>会場</dt><dd>札幌、池袋、旭川、オンライン</dd>
+<dt>日時</dt><dd>2026/12/27(日)〜2026/12/31(木) 23:59<br>GMT+9まで</dd>
+<dt>会場</dt><dd>札幌、池袋、旭川、世界</dd>
 <dt>目標</dt><dd>ブログ ${GOAL} 記事</dd>
 </dl>
 <p><img src="/2026/arrow.gif" width="9" height="9" alt=""> <a href="${EVENT_URL}" target="_blank">connpass で参加する</a></p>
@@ -186,8 +188,14 @@ ${posts.length > 0 ? html`<div class="box">` : undefined}${postList(posts)}${pos
 <td width="200"><img src="/2026/bell.gif" width="200" height="180" alt=""></td>
 </tr>
 <tr><td colspan="2" id="title">
+<table width="730" border="0" cellspacing="0" cellpadding="0" summary=""><tr>
+<td>
 <h1>力強くブログを108記事アウトプットする日 in 2026</h1>
 <p>「さもなくばイメージ画像のように「あとはやるだけ」のものが複雑に絡み合って足枷になるぞ」 -- tomio2480</p>
+<p class="credit"><a href="/2026/chairs.jpg" target="_blank">イメージ画像(クリックで拡大)</a> / 出典: <a href="${PHOTO_URL}" target="_blank">connpass(2024 年の回)</a></p>
+</td>
+<td width="164" align="right"><a href="/2026/chairs.jpg" target="_blank"><img src="/2026/chairs-small.jpg" width="144" height="108" alt="イメージ画像: 絡み合って積み重なった白い椅子とテーブル" class="photo"></a></td>
+</tr></table>
 </td></tr>
 <tr><td colspan="2" id="menu">
 <table border="0" cellspacing="0" cellpadding="0" summary=""><tr>
