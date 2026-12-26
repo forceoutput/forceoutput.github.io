@@ -1,6 +1,9 @@
 locals {
   hostname     = "forceoutput.${var.workers_subdomain}.workers.dev"
   admin_emails = sort([for email in var.admin_emails : lower(email)])
+
+  # Always a list, also when empty: without a value the provider would keep the old exclusions
+  blocked = [for email in sort([for email in var.blocked_emails : lower(email)]) : { email = { email = email } }]
 }
 
 resource "cloudflare_zero_trust_access_identity_provider" "google" {
@@ -24,6 +27,8 @@ resource "cloudflare_zero_trust_access_policy" "members" {
       id = cloudflare_zero_trust_access_identity_provider.google.id
     }
   }]
+
+  exclude = local.blocked
 }
 
 resource "cloudflare_zero_trust_access_policy" "admins" {

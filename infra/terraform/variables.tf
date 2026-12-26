@@ -44,6 +44,17 @@ variable "admin_emails" {
   }
 }
 
+variable "blocked_emails" {
+  description = "Addresses that cannot log in to /apply and /my. Sessions that already exist must be revoked by hand."
+  type        = set(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for email in var.blocked_emails : can(regex("^[^@\\s,]+@[^@\\s,]+$", email))])
+    error_message = "Every item in blocked_emails must be a single email address."
+  }
+}
+
 variable "member_session_duration" {
   description = "How long a login to /apply and /my lasts."
   type        = string

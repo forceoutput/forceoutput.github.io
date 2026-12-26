@@ -31,7 +31,7 @@
 2. チームドメイン `<team>.cloudflareaccess.com` を控えます（Zero Trust → Settings）。
 3. **シートの失効を有効にします。** Zero Trust → Settings → Admin controls → **Remove inactive users from seats** を最短の **1 か月**にします。
 
-Google アカウントがあれば誰でもログインでき、1 人が 1 シートを使います。50 シートが埋まると、新しい人はログインできません。既定ではシートは自動で空かないため、3 を必ず設定してください。それでも、1 か月以内に使い捨てアカウントで埋められることは防げません。埋まったら Zero Trust → Team & Resources → Users で不要なユーザーを削除します。
+Google アカウントがあれば誰でもログインでき、1 人が 1 シートを使います。50 シートが埋まると、新しい人はログインできません。既定ではシートは自動で空かないため、3 を必ず設定してください。外れた人も、ログインし直せばまたシートを使えます。それでも、1 か月以内に使い捨てアカウントで埋められることは防げないので、募集中は[残りを確認](#10-募集中はシートの残りを見る)します。
 
 ### 2. state 用の R2 を用意する（手動）
 
@@ -110,7 +110,7 @@ unset CLOUDFLARE_API_TOKEN
 export CLOUDFLARE_ACCOUNT_ID=<forceoutput のアカウント ID>
 pnpm exec wrangler login
 
-# テーブル（申請フォームのブランチで、リポジトリのルートから）
+# テーブル（申請フォームの最新のコミットを含むブランチで実行する）
 (cd ../.. && pnpm exec wrangler d1 migrations apply DB --remote)
 
 # シークレット（infra/terraform から。Worker は forceoutput）
@@ -120,26 +120,38 @@ terraform output -raw admin_emails     | pnpm exec wrangler secret put ADMIN_EMA
 pnpm exec wrangler secret put ACCESS_TEAM_DOMAIN --name forceoutput   # <team>.cloudflareaccess.com を入力
 ```
 
-このあと、Workers Builds の API トークンに **D1 Edit** を足してから申請フォームをマージします（PR #2 の手順 3 と 7）。
+### 8. 申請フォームをマージする
 
-### 8. 本番で確認する
+1. Workers Builds の API トークンに **D1 Edit** を足します（My Profile → API Tokens）。足さないとデプロイが失敗する見込みです。
+2. Workers & Pages → `forceoutput` → Settings → Domains & Routes で **Version URLs を Disable** にします。`<version>-forceoutput.…` の URL は Access の対象外で、本番の D1 につながるためです。
+3. PR #2 をマージします。Workers Builds がデプロイします。
+4. デプロイ後も Version URLs が Disable のままか確認します。
+
+### 9. 管理者が先にログインし、本番で確認する
+
+**参加者に案内する前に、管理者全員が `/admin` に一度ログインします。** 先にシートを確保するためです。1 か月以上使わないとシートが外れるので、イベントの前にもう一度ログインしてください。
 
 - シークレットウィンドウで `/` と `/2024` がログインなしで開く
 - `/apply`・`/my`・`/admin` と `/apply/__data.json` が、ログインなしでは `<team>.cloudflareaccess.com` に転送される
 - 管理者でないアカウントでは `/admin` が開けない
-- `/admin` で承認・却下ができる
+- 申請 → `/my` で承認待ち → `/admin` で承認 → 60 秒ほどで `/` に載る
+
+### 10. 募集中はシートの残りを見る
+
+使用数と残りは、Zero Trust の Cloudflare One overview に出ます。少なくなったら Team & Resources → Users で不要なユーザーを選び、Action → **Remove users** で空けます。Revoke ではセッションが切れるだけで、シートは空きません。
 
 ## Access が守る範囲
 
 Access のパスは、そのパス自体と配下すべてに効きます。クエリは見ません（[公式](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)）。
 
-| リクエスト                                                             | 対象                                                                            |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `/apply`、`/my`、`/admin`（GET も POST も）                            | ○                                                                               |
-| `/apply/__data.json` など、SvelteKit のデータ取得                      | ○ 配下                                                                          |
-| `/admin?/approve` など、フォームの送信                                 | ○ クエリは無関係                                                                |
-| `/`、`/2024`、`/_app/*`                                                | 対象外（公開）                                                                  |
-| `/%61pply` のような別表記、プレビュー URL（`<version>-forceoutput.…`） | Access が効かない可能性があります。その場合も Worker が 401 か 503 で拒否します |
+| リクエスト                                        | 対象                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `/apply`、`/my`、`/admin`（GET も POST も）       | ○                                                                                                  |
+| `/apply/__data.json` など、SvelteKit のデータ取得 | ○ 配下                                                                                             |
+| `/admin?/approve` など、フォームの送信            | ○ クエリは無関係                                                                                   |
+| `/`、`/2024`、`/_app/*`                           | 対象外（公開）                                                                                     |
+| `/%61pply` のような別表記                         | Access が効かない可能性があります。その場合も Worker がトークンを確認し、なければ 401 で拒否します |
+| Version URLs（`<version>-forceoutput.…`）         | 対象外。手順 8 で無効にします                                                                      |
 
 `/apply` などの下ではない場所にログインが必要なページを足すときは、`access.tf` の `destinations` にも足します。
 
@@ -147,7 +159,7 @@ Access のパスは、そのパス自体と配下すべてに効きます。ク�
 
 `.tf` は PR で変更し、手元で plan を確認してから apply します。CI からは実行しません。
 
-- **管理者の追加・削除:** `terraform.tfvars` の `admin_emails` を変えて apply し、手順 7 の `ADMIN_EMAILS` も登録し直します。片方だけでは反映されません。
+- **管理者の追加・削除:** `terraform.tfvars` の `admin_emails` を変えて apply し、手順 7 の `ADMIN_EMAILS` も登録し直します。追加は両方がそろうと使えます。削除は `ADMIN_EMAILS` を変えた時点で、ログイン済みの人にも効きます。
 - **Google のシークレットの更新:** `TF_VAR_google_client_secret` を新しい値にして apply します。
 - **`terraform.tfvars` の保管:** Git に入らないので、パスワードマネージャーなどに控えます。
 
@@ -161,11 +173,39 @@ Access のパスは、そのパス自体と配下すべてに効きます。ク�
   terraform state pull > backup-$(date +%Y%m%d%H%M).tfstate
   ```
 
+## 申請を止めるとき
+
+**ログイン済みの人は、Access の設定を変えただけでは止まりません。** セッション（参加者 24 時間、管理者 6 時間）が残るためです。
+
+### すぐ全部止める
+
+Worker のシークレットを消します。Worker が 503 を返すので、ログイン済みの人にも効きます。公開の一覧はそのまま表示されます。Terraform は使いません。
+
+```bash
+unset CLOUDFLARE_API_TOKEN
+export CLOUDFLARE_ACCOUNT_ID=<forceoutput のアカウント ID>
+pnpm exec wrangler secret delete ACCESS_AUD --name forceoutput         # /apply と /my
+pnpm exec wrangler secret delete ACCESS_ADMIN_AUD --name forceoutput   # /admin も止めるとき
+```
+
+手順 8 で Version URLs を無効にしていないと、古いバージョンの URL が消す前のシークレットで動き続ける可能性があります。再開するときは、手順 7 の `ACCESS_AUD` と `ACCESS_ADMIN_AUD` を登録し直します。
+
+### 1 人だけ止める
+
+1. `terraform.tfvars` の `blocked_emails` にアドレスを足して apply します。
+2. Zero Trust → Team & Resources → Users でその人を選び、Action → **Revoke** でセッションを取り消します。
+
+1 だけでは今のセッションが残り、2 だけではもう一度ログインできます。ダッシュボードでポリシーを直接変えると、次の apply で元に戻ります。
+
+### 全員のセッションを取り消す
+
+Zero Trust → Access controls → Applications → 対象のアプリ → Edit → **Revoke existing tokens** です（または `pnpm exec cf zero-trust access applications revoke-tokens <APP_ID>`）。ポリシーが許可している人は、もう一度ログインできます。
+
 ## 戻すとき
 
-- **設定を戻す:** `.tf` の変更を revert し、plan を確認して apply します。
-- **申請フォームを止める:** PR #2 のマージコミットを revert します（または Workers の Deployments で前のバージョンに戻す）。Access と D1 はそのままで構いません。
-- **Access を消す:** `terraform destroy -target=cloudflare_zero_trust_access_application.members -target=cloudflare_zero_trust_access_application.admin`。ログインできなくなり、Worker が `/apply`・`/my`・`/admin` を 401 で拒否します。作り直すと AUD が変わるので、手順 7 のシークレットを登録し直します。
+- **Terraform の設定を戻す:** `.tf` の変更を revert し、plan を確認して apply します。
+- **申請フォームを戻す:** PR #2 のマージコミットを revert します。急ぐ場合は Workers の Deployments で前のバージョンに戻します。Access と D1 はそのままで構わず、申請データも残ります。
+- **Access を消す:** 先に上の手順で両方のシークレットを消してから、`terraform destroy -target=cloudflare_zero_trust_access_application.members -target=cloudflare_zero_trust_access_application.admin` を実行します。作り直すと AUD が変わるので、手順 7 のシークレットを登録し直します。
 - **D1 は消えないようにしてあります**（`prevent_destroy`）。そのため `terraform destroy` 全体はエラーで止まります。D1 を残してほかをすべて消すなら、先に `terraform state rm cloudflare_d1_database.forceoutput` で管理から外します。
 
 ## すでに Access や D1 があるとき

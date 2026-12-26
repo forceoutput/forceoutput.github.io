@@ -12,6 +12,9 @@ google_client_id = "REPLACE-ME.apps.googleusercontent.com"
 # Keep this the same as the Worker secret ADMIN_EMAILS
 admin_emails = ["admin@example.com"]
 
+# Optional. People who may not use /apply and /my
+# blocked_emails = ["someone@example.com"]
+
 # Optional. How long a login lasts before Access asks again.
 # member_session_duration = "24h"
 # admin_session_duration  = "6h"
