@@ -105,6 +105,12 @@
 			>
 		</font>
 	</h3>
+	<h3>
+		<!-- Cloudflare Access answers with its login page, so this has to be a full page load -->
+		<font color="blue">
+			<a href="/apply" class="underline" data-sveltekit-reload>アウトプットを申請する</a>
+		</font>
+	</h3>
 	<div>
 		<font color="red">
 			<a

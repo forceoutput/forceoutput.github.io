@@ -9,5 +9,16 @@
 	// Serves pages from cache according to their Cache-Control header, also on *.workers.dev
 	"cache": {
 		"enabled": true
-	}
+	},
+	// No database_id on purpose: wrangler finds the database by name when it deploys, and
+	// creates it if there is none. The deploying API token needs the "D1 Edit" permission.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "forceoutput"
+		}
+	]
+	// ACCESS_TEAM_DOMAIN, ACCESS_AUD, ACCESS_ADMIN_AUD and ADMIN_EMAILS are Worker secrets.
+	// Do not add them here: this repository is public, and a deploy removes plain-text
+	// variables that were set in the dashboard but keeps secrets.
 }

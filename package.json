@@ -5,6 +5,8 @@
 	"packageManager": "pnpm@9.15.9",
 	"scripts": {
 		"dev": "vite dev",
+		"dev:worker": "vite build --mode development && wrangler dev",
+		"db:migrate:local": "wrangler d1 migrations apply DB --local",
 		"build": "vite build",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -13,6 +15,7 @@
 		"lint": "prettier --check . && eslint ."
 	},
 	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261223.1",
 		"@eslint/compat": "^1.2.3",
 		"@sveltejs/adapter-cloudflare": "^7.2.10",
 		"@sveltejs/kit": "^2.9.0",
@@ -23,6 +26,7 @@
 		"eslint-config-prettier": "^9.1.0",
 		"eslint-plugin-svelte": "^2.36.0",
 		"globals": "^15.0.0",
+		"jose": "^6.3.1",
 		"prettier": "^3.3.2",
 		"prettier-plugin-svelte": "^3.2.6",
 		"prettier-plugin-tailwindcss": "^0.6.5",
