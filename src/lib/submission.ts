@@ -14,6 +14,17 @@ export type Submission = {
 	rejectionNote: string | null;
 };
 
+/** What applicants see of their own submissions. Nothing about the reviewer. */
+export type OwnSubmission = Pick<
+	Submission,
+	'id' | 'blogTitle' | 'blogUrl' | 'status' | 'createdAt' | 'rejectionNote'
+>;
+
+export type PossibleDuplicate = Pick<
+	Submission,
+	'id' | 'email' | 'blogTitle' | 'blogUrl' | 'status'
+>;
+
 export const STATUS_LABELS: Record<SubmissionStatus, string> = {
 	pending: '承認待ち',
 	approved: '承認済み',

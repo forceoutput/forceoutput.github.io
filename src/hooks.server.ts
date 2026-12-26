@@ -12,7 +12,7 @@ const REFUSALS = {
 
 const PRIVATE_HEADERS = {
 	'cache-control': 'private, no-store',
-	'content-security-policy': "frame-ancestors 'none'"
+	'x-frame-options': 'DENY'
 };
 
 export const handle: Handle = async ({ event, resolve }) => {

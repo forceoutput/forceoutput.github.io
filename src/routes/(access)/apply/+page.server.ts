@@ -22,7 +22,9 @@ export const actions: Actions = {
 
 		const result = await createSubmission(platform!.env.DB, locals.user.email, values);
 		if (result === 'duplicate') {
-			const errors: SubmissionErrors = { blogUrl: 'この記事はすでに申請されています。' };
+			const errors: SubmissionErrors = {
+				blogUrl: 'この記事はすでに申請されているか、一覧に載っています。'
+			};
 			return fail(409, { values, errors });
 		}
 		if (result === 'limited') {
