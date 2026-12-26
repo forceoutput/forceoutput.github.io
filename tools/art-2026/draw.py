@@ -9,7 +9,7 @@ rest is computed. Run it from the repository root:
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 from scipy import ndimage
 
 OUT = Path("static/2026")
@@ -24,6 +24,8 @@ NUB = (255, 150, 60)
 RINGS = [(200, 84, 8), (142, 66, 16), (86, 48, 26)]
 PANEL = (221, 227, 232)  # keep in step with the page's style sheet
 WHITE = (255, 255, 255)
+# Keep in step with RAINBOW in src/lib/server/page2026/page.ts
+RAINBOW = ("#ff3200", "#ff9600", "#ffe100", "#6cd500", "#00c1ff", "#4d8dff", "#b478ff")
 
 # 5x7 dot letters, one string of five dots per row
 GLYPHS = {
@@ -397,6 +399,9 @@ def buttons():
     save(jelly(18, 18, (24, 146, 232)), "bead-on.gif", 48, dither=False)
     off = jelly(18, 18, (196, 206, 214))
     save(off, "bead-off.gif", 32, dither=False)
+    for index, color in enumerate(RAINBOW):
+        bead = jelly(18, 18, ImageColor.getrgb(color))
+        save(bead, f"bead-rainbow-{index}.gif", 48, dither=False)
 
 
 def title_bar():
