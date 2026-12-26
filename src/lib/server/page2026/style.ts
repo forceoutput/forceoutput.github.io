@@ -143,13 +143,12 @@ export const STYLE = css`
 		margin-bottom: 8px;
 	}
 	#beads td {
+		padding: 0 6px;
 		text-align: center;
 	}
 	#beads td b {
 		font-size: 28px;
 		line-height: 1.2;
-	}
-	#beads .power {
 		color: #b54400;
 	}
 	#beads .count {
