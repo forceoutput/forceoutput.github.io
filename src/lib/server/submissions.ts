@@ -165,10 +165,11 @@ export async function findPossibleDuplicates(db: D1Database, ids: number[]) {
 export async function listApproved(db: D1Database) {
 	const { results } = await db
 		.prepare(
-			`SELECT name, profile_url AS profileUrl, blog_title AS blogTitle, blog_url AS blogUrl
+			`SELECT name, profile_url AS profileUrl, blog_title AS blogTitle, blog_url AS blogUrl,
+				reviewed_at AS listedAt
 			FROM submissions WHERE status = 'approved' ORDER BY reviewed_at, id`
 		)
-		.all<SubmissionInput>();
+		.all<SubmissionInput & { listedAt: string }>();
 	return results;
 }
 

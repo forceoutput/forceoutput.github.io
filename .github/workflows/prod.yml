@@ -4,7 +4,7 @@ name: deploy-to-github-pages
 # This workflow publishes only the "we have moved" link page to GitHub Pages.
 on:
   push:
-    branches: [ "main" ]
+    branches: ['main']
   workflow_dispatch:
 
 permissions:

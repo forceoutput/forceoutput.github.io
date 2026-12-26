@@ -10,6 +10,12 @@
 			"options": {
 				"parser": "svelte"
 			}
+		},
+		{
+			"files": "src/lib/server/page2026/page.ts",
+			"options": {
+				"embeddedLanguageFormatting": "off"
+			}
 		}
 	]
 }
