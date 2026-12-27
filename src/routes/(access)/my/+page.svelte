@@ -37,7 +37,14 @@
 				</font>
 			</p>
 			<p>AI 生成の自己申告: {mostlyAiLabel(submission.mostlyAi)}</p>
-			{#if submission.status === 'rejected' && submission.rejectionNote}
+			{#if submission.status !== 'rejected'}
+				<a
+					class="mt-1 inline-block border border-black px-4 py-1"
+					href={xPostUrl(submission)}
+					target="_blank"
+					rel="noopener noreferrer">X に投稿する</a
+				>
+			{:else if submission.rejectionNote}
 				<p class="break-words">理由: {submission.rejectionNote}</p>
 			{/if}
 		</li>
