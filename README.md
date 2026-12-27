@@ -50,6 +50,8 @@ pnpm dev        # Vite
 pnpm dev:worker # or a development build in wrangler dev
 ```
 
+To keep the values in 1Password instead of `.dev.vars`, see [docs/1password.md](docs/1password.md) (Japanese).
+
 `pnpm dev:worker` leaves a development build in `.svelte-kit`. Run `pnpm build` before you deploy by hand.
 
 ### Deadline
