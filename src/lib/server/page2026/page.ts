@@ -198,6 +198,7 @@ ${approved.posts.length > 0 ? html`<div class="box">` : undefined}${postList(app
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta http-equiv="Content-Style-Type" content="text/css">
+<meta name="GENERATOR" content="IBM HomePage Builder 2001 V5.0.3 for Windows">
 <title>力強くブログを108記事アウトプットする日 in 2026</title>
 <meta name="description" content="108 本のブログが集まれば煩悩は消える。みんなでブログを 108 記事書く日の、2026 年の記事一覧です。">
 <meta name="og:title" content="力強くブログを108記事アウトプットする日 in 2026">
