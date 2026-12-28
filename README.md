@@ -86,7 +86,7 @@ It is written the way pages were around 2000: HTML 4.01 Transitional, CSS 2 and 
 
 `pnpm lint:2026` checks this, and both `pnpm lint` and `pnpm build` run it first:
 
-- The oxlint plugin in `tools/lint-2026` compares every `css` template with a list of what CSS 2.1 has. `text-shadow` is the one addition, from CSS 2 (1998). CSS anywhere else is an error.
+- The oxlint plugin in `tools/lint-2026` compares every `css` template with a list of what CSS 2.1 has, including which values may be negative. `text-shadow` is the one addition, from CSS 2 (1998). CSS anywhere else is an error.
 - The tests in the same folder render the page with sample posts and validate it against the HTML 4.01 Transitional DTD. `<marquee scrollamount>` is the one exception, declared in `html401.js`.
 
 The goal is 108 posts. The page also counts output power (OP), apart from the number of posts. An approved post is worth 1 OP, or 0.1 OP when its applicant declared that AI generated 80% or more of the text (`mostly_ai`, migration `0004`). Without that migration, every post is worth 1 OP. The page never says which posts were declared. A marquee celebrates 108 posts (煩悩撃滅), and another one 108 OP (真・煩悩撃滅). The number that reached 108, posts or OP, turns into a rainbow, and so do the beads at 108 posts.

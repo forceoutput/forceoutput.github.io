@@ -23,6 +23,19 @@ tester.run('css2', plugin.rules.css2, {
 		rule(
 			'text-shadow: #000 1px 1px 2px, white 0 0; display: inline-block; margin: -1px auto 0 .5em'
 		),
+		...[
+			'margin: -1px -2em -3% -.5ex; margin-top: -1px; margin-left: -50%',
+			'top: -1px; right: -1%; bottom: -1em; left: -1pt',
+			'text-indent: -9999px; letter-spacing: -1px; word-spacing: -0.5em',
+			'vertical-align: -2px; vertical-align: -10%; z-index: -1',
+			'background-position: -10px -50%; background: url(a.gif) no-repeat -1px -2px',
+			'text-shadow: -1px -1px 0 #000, red -2px -2px, -1px -1px -0 blue',
+			'counter-reset: a -1; counter-increment: a -2 b 0',
+			'clip: rect(-1px, +2px, -3em, auto)',
+			'color: rgb(255, -10, +300); background-color: rgb(-1%, 0%, 110%)',
+			'padding: -0 -0px -0.0em +1px; width: -0%; font: -0px/-0 serif; line-height: +1.5',
+			'orphans: 1; widows: +2'
+		].map(rule),
 		'const other = less`a { display: flex }`;'
 	],
 	invalid: [
@@ -63,8 +76,53 @@ tester.run('css2', plugin.rules.css2, {
 			'font-family: system-ui',
 			'word-wrap: break-word',
 			'color',
-			'color:'
+			'color:',
+			'padding: -5px',
+			'padding: 1px 1px -.5em',
+			'padding-top: -1%',
+			'padding-left: -1px !important',
+			'width: -1px',
+			'height: -1%',
+			'min-width: -1px',
+			'max-width: -1%',
+			'min-height: -1em',
+			'max-height: -1px',
+			'border: -1px solid red',
+			'border-bottom: solid -1px',
+			'border-width: 0 -1px',
+			'border-right-width: -1px',
+			'border-spacing: 1px -1px',
+			'outline: red -1px',
+			'outline-width: -1px',
+			'font-size: -1px',
+			'font-size: -100%',
+			'line-height: -1',
+			'line-height: -1px',
+			'line-height: -100%',
+			'font: -12px serif',
+			'font: 12px/-1.5 serif',
+			'font: -700 12px serif',
+			'orphans: -1',
+			'orphans: 0',
+			'widows: -0',
+			'text-shadow: 1px 1px -1px',
+			'text-shadow: 0 0 1px red, -1px -1px -2px'
 		].map((body) => ({ code: rule(body), errors: 1 })),
+		{
+			name: 'says that the value cannot be negative',
+			code: rule('padding: 1px -5px'),
+			errors: [{ message: '"padding" cannot be negative: "-5px".' }]
+		},
+		{
+			name: 'says that the value must be more than 0',
+			code: rule('widows: 0'),
+			errors: [{ message: '"widows" must be more than 0, not "0".' }]
+		},
+		{
+			name: 'says that the blur radius cannot be negative',
+			code: rule('text-shadow: -1px -1px -1px'),
+			errors: [{ message: 'The blur radius of "text-shadow" cannot be negative: "-1px".' }]
+		},
 		...[
 			'a::before { color: red }',
 			'a:not(.b) { color: red }',

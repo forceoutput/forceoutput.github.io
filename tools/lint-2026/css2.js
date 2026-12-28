@@ -4,6 +4,8 @@
  * https://www.w3.org/TR/CSS21/propidx.html, https://www.w3.org/TR/1998/REC-CSS2-19980512/
  *
  * Anything that is not listed is an error, so new syntax is rejected without being named here.
+ * A number may be negative, except where NOT_NEGATIVE or the check of the values says otherwise.
+ * `-0` is not negative (CSS 2.1, 4.3.1).
  */
 
 const LINE = 'none hidden dotted dashed solid double groove ridge inset outset';
@@ -110,6 +112,14 @@ const GRAMMAR = {
 	'z-index': [1, 'auto <integer>']
 };
 
+/** Properties none of whose numbers may be negative, their sides included */
+const NOT_NEGATIVE = new Set(
+	`border border-spacing border-width font font-size height line-height max-height max-width
+	min-height min-width orphans outline outline-width padding widows width`.split(/\s+/)
+);
+/** Properties whose numbers must be more than 0 */
+const POSITIVE = new Set(['orphans', 'widows']);
+
 /** @type {Map<string, { max: number, values: Set<string> }>} */
 const PROPERTIES = new Map(
 	Object.entries(GRAMMAR).map(([name, [max, values]]) => [
@@ -130,6 +140,7 @@ for (const side of ['top', 'right', 'bottom', 'left']) {
 	for (const [name, base] of copies) {
 		const { max, values } = PROPERTIES.get(base) ?? { max: 0, values: new Set() };
 		PROPERTIES.set(name, { max: name === `border-${side}` ? max : 1, values });
+		if (NOT_NEGATIVE.has(base)) NOT_NEGATIVE.add(name);
 	}
 }
 
@@ -163,7 +174,10 @@ const SIMPLE = [
 const COMPOUND = `(?:(?:[a-z][a-z0-9]*|\\*)(?:${SIMPLE})*|(?:${SIMPLE})+)`;
 const SELECTOR = new RegExp(`^${COMPOUND}(?:(?:\\s*[>+]\\s*|\\s+)${COMPOUND})*$`, 'i');
 
-const RGB = /^\s*(?:-?\d+\s*,\s*-?\d+\s*,\s*-?\d+|-?[\d.]+%\s*,\s*-?[\d.]+%\s*,\s*-?[\d.]+%)\s*$/;
+// CSS 2.1 clips the values of rgb() that are out of range (4.3.6) and allows negative offsets in
+// rect() (11.1.2), so both take either sign
+const RGB =
+	/^\s*(?:[+-]?\d+\s*,\s*[+-]?\d+\s*,\s*[+-]?\d+|[+-]?[\d.]+%\s*,\s*[+-]?[\d.]+%\s*,\s*[+-]?[\d.]+%)\s*$/;
 const FUNCTIONS = {
 	url: ['<url>', new RegExp(`^\\s*(?:${STRING}|[^\\s"'(),]+)\\s*$`)],
 	rgb: ['<color>', RGB],
@@ -173,7 +187,7 @@ const FUNCTIONS = {
 		'<counter>',
 		new RegExp(`^\\s*${NAME}\\s*,\\s*(?:${STRING})\\s*(?:,\\s*${NAME}\\s*)?$`, 'i')
 	],
-	rect: ['<shape>', /^(?:\s*(?:auto|-?[\d.]+[a-z]*)\s*(?:,|\s|$)){4}$/i]
+	rect: ['<shape>', /^(?:\s*(?:auto|[+-]?[\d.]+[a-z]*)\s*(?:,|\s|$)){4}$/i]
 };
 
 /**
@@ -279,6 +293,8 @@ export function checkCss(source) {
 		const last = important ? colon + 1 + important.index : end;
 		let count = 0;
 		let inherits = false;
+		// Lengths of the current shadow of `text-shadow`: two offsets, then the blur radius
+		let lengths = 0;
 		for (let i = colon + 1; i < last; ) {
 			if (/\s/.test(text[i])) {
 				i++;
@@ -292,9 +308,20 @@ export function checkCss(source) {
 			const kinds = kindsOf(match.groups);
 			const known = kinds.some((kind) => property.values.has(kind));
 			const newFont = name.startsWith('font') && NEW_FONT_NAMES.test(match[0]);
+			if (match.groups.mark === ',') lengths = 0;
+			else if (kinds.includes('<length>')) lengths++;
+			const number = Number(match.groups.number ?? NaN);
+			/** @param {string} message */
+			const reportValue = (message) => report(i, i + match[0].length, message);
 			if (kinds.includes('inherit')) inherits = true;
 			else if (!known || newFont) {
-				report(i, i + match[0].length, `CSS 2 has no value "${match[0]}" for "${name}".`);
+				reportValue(`CSS 2 has no value "${match[0]}" for "${name}".`);
+			} else if (POSITIVE.has(name) && number <= 0) {
+				reportValue(`"${name}" must be more than 0, not "${match[0]}".`);
+			} else if (NOT_NEGATIVE.has(name) && number < 0) {
+				reportValue(`"${name}" cannot be negative: "${match[0]}".`);
+			} else if (name === 'text-shadow' && lengths === 3 && number < 0) {
+				reportValue(`The blur radius of "text-shadow" cannot be negative: "${match[0]}".`);
 			}
 			count++;
 			i += match[0].length;
