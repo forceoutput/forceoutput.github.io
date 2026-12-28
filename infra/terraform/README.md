@@ -64,6 +64,8 @@ API のドキュメントでは、`Edit` は `Write` と書かれています。
 
 ### 5. 値を設定して init する
 
+値を 1Password に置く場合は、この手順の代わりに [1Password でシークレットを渡す](../../docs/1password.md)を使います。
+
 ```bash
 cd infra/terraform
 cp backend.hcl.example backend.hcl           # バケット名と、アカウント ID 入りのエンドポイント

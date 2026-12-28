@@ -17,6 +17,9 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
+# 1Password secret references only (op://...), no values
+!.env.tpl
+!.env.prod.tpl
 
 # Vite
 vite.config.js.timestamp-*
